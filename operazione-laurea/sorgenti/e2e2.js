@@ -40,6 +40,21 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     if(lv===1){await pg.reload();await pg.waitForTimeout(300);console.log('  reload:',await pg.textContent('#goBtn'));await pg.click('#goBtn');await pg.waitForTimeout(500);
       console.log('  dopo reload:',await pg.textContent('#lvNum'));continue}
     await pg.click('#rNext');await pg.waitForTimeout(400);
+    if(lv===2){
+      // livello 3 chiuso senza aver aperto la lettera: deve comparire l'avviso
+      console.log('avviso:',await pg.isVisible('#warn'),'|',await pg.textContent('#wT'));await pg.screenshot({path:SH+'n35-avviso.png'});
+      await pg.click('#wBack');await pg.waitForTimeout(500);
+      console.log('tornato a:',await pg.textContent('#lvNum'),'| finBtn:',await pg.isVisible('#finBtn'),'| strumenti nascosti:',!(await pg.isVisible('.tools')));
+      await pg.screenshot({path:SH+'n36-ritorno.png'});
+      await pg.click('.cell[data-r="3"][data-c="4"]');await pg.waitForTimeout(700);
+      console.log('lettera aperta:',await pg.isVisible('#letter'),'| testo:',JSON.stringify(await pg.textContent('#letterBody')));
+      await pg.screenshot({path:SH+'n37-lettera.png'});
+      const ov2=await pg.evaluate(()=>{const l=document.querySelector('#letter');return [l.scrollWidth,l.clientWidth]});console.log('  lettera overflow',ov2.join('/'));
+      await pg.click('#letterX');await pg.waitForTimeout(300);
+      await pg.screenshot({path:SH+'n38-dopo-lettera.png'});
+      await pg.click('#finBtn');await pg.waitForTimeout(400);
+      console.log('avviso dopo lettura:',await pg.isVisible('#warn'));
+    }
   }
   console.log('schermata finale:',await pg.evaluate(()=>document.querySelector('.screen.on').id),await ov());
   await pg.waitForTimeout(2600);await pg.screenshot({path:SH+'n40-reveal-meta.png'});
@@ -49,6 +64,11 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
   await pg.reload();await pg.waitForTimeout(300);await pg.click('#goBtn');await pg.waitForTimeout(8000);
   console.log('  dopo reload sul finale:',await pg.textContent('#mapStep'),await pg.evaluate(()=>document.querySelector('#duo').getAttribute('transform')));
   await pg.reload();await pg.waitForTimeout(300);await pg.screenshot({path:SH+'n43-intro-fine.png'});
+  // sessione nuova: finale saltando la lettera
+  await pg.evaluate(()=>{const k='operazioneLaurea3livelli';const d=JSON.parse(localStorage.getItem(k));d.read={};d.phase='reveal';d.lv=2;localStorage.setItem(k,JSON.stringify(d))});
+  await pg.reload();await pg.waitForTimeout(300);await pg.click('#goBtn');await pg.waitForTimeout(300);
+  console.log('ricarico sul finale senza lettera -> avviso:',await pg.isVisible('#warn'));
+  await pg.click('#wGo');await pg.waitForTimeout(500);console.log('vai lo stesso ->',await pg.evaluate(()=>document.querySelector('.screen.on').id));
   console.log('errori console:',errs);
   await b.close();
 })();

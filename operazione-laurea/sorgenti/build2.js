@@ -52,6 +52,7 @@ var EXTRA=[
   objNames:{colonna:"un pilastro",cestino:"un cestino",alloro:"la corona d'alloro",ciminiera:"la ciminiera della Cirio",albero:"un'aiuola con un albero",lampione:"un lampione",siepe:"una siepe",scale:"la scala per il parcheggio",tavolo:"il tavolo blu"},
   extra:''+
         '<path d="M'+(M+2)+' '+(M+2)+'H'+(X(3)-2)+'" stroke="#4b5257" stroke-width="7"/>',
+  letter:"3,4",letterHint:"Sul tavolo blu del cortile c'è un foglietto piegato.",
   keyText:"Sulla pedana di legno qualcuno ha lasciato una corona d'alloro. Per ora è in prestito.",
   question:"Chi è sulla pedana con la corona d'alloro?",answer:"Sulla pedana c'è solo {x}.",
   intro:"Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati, la pedana di legno e la scala che scende al parcheggio. Sei persone da rimettere al loro posto.",
@@ -97,7 +98,7 @@ var out=D.LEVELS.map(function(L,i){
   d.steps.forEach(function(st,si){var bc=Core.baseCells(lv,Core.flat(clues),st.p,st.snap.pl);bc.used.forEach(function(ci){if(first[ci]>si)first[ci]=si})});
   clues=clues.map(function(c,j){return {c:c,o:first[j]*10+j*0.01}}).sort(function(a,b){return a.o-b.o}).map(function(x){return x.c});
   lv.clues=clues;
-  ["objNames","windows","walls","extra","decor","keyArt","keyCell","keyText","question","answer","intro","rulesExtra"].forEach(function(k){if(E[k]!==undefined)lv[k]=E[k]});
+  ["objNames","windows","walls","extra","decor","letter","letterHint","keyArt","keyCell","keyText","question","answer","intro","rulesExtra"].forEach(function(k){if(E[k]!==undefined)lv[k]=E[k]});
   var s=Core.solve(lv,clues,3);if(s.length!==1)throw new Error("livello "+i+" non unico");
   if(JSON.stringify(s[0])!==JSON.stringify(best.sol))throw new Error("soluzione diversa "+i);
   return lv;

@@ -18,3 +18,9 @@ Dopo ogni modifica: `node ../solver.js` deve dire che tutti i livelli hanno solu
 `node sito.js <cartella>` prepara il sito a partire da `../index.html`: aggiunge manifest,
 icone (`icone/`) e service worker, così il gioco si installa sul telefono e funziona offline.
 Il contenuto della cartella va copiato nel repository `emanuelaimparato.github.io`.
+
+## Lettera per Martina
+
+Il foglietto è sul tavolo blu del livello 1. Il testo si scrive nella variabile `LETTERA`
+in `template2.html` (cerca "lettera per Martina"); poi `node build2.js ../index.html`.
+Se si arriva al finale senza averlo aperto, compare un avviso.

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Gioco logico per telefono in stile Murdoku su tre livelli: piantine viste dall'alto di un campus universitario, divise in stanze, con persone da piazzare su griglie 6x6, 7x7 e 8x8 usando indizi testuali. Una persona per riga e per colonna, suggerimenti che spiegano il passo logico, una domanda alla fine di ogni livello e una schermata regalo. Stile piatto, carta e inchiostro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=DM+Mono:wght@500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#16233a; --glass:#2d8f95; --tomato:#d9452f; --sun:#f4a93d; --ok:#2f9e76; --paper:#e8eeef; --card:#fbfcfc; --sx:#2563c9; --dx:#d06a00;
@@ -131,6 +131,7 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
     <button class="tool" id="hintBtn">Suggerimento</button>
     <button class="tool main-btn" id="checkBtn">Verifica</button>
   </div>
+  <button class="btn sun" id="finBtn" hidden>Vai al finale</button>
   <div class="note" id="note" hidden role="status"><button class="x" id="noteX" aria-label="Chiudi">×</button><p id="noteText"></p></div>
   <div class="clues">
     <p class="mono" style="color:var(--tomato)">Indizi</p>
@@ -139,6 +140,33 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
   </div>
 </div>
 </section>
+
+<div id="letter" class="letter" hidden role="dialog" aria-modal="true" aria-label="Lettera per Martina">
+<style>
+.letter{position:absolute;inset:0;z-index:30;overflow-y:auto;background:#f7f1e1;animation:unfold .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{from{opacity:0;transform:scale(.55) rotate(-5deg)}to{opacity:1;transform:none}}
+.letter .sheet{min-height:100%;padding:max(70px,calc(env(safe-area-inset-top) + 56px)) 28px max(40px,env(safe-area-inset-bottom));background-image:repeating-linear-gradient(transparent 0 33px,#dccfae 33px 34px);background-position:0 70px}
+.letter #letterBody{font-family:"Caveat","Segoe Print","Bradley Hand",cursive;font-weight:500;font-size:26px;line-height:34px;color:#233149;white-space:pre-wrap;overflow-wrap:anywhere}
+.letter .close{position:sticky;top:12px;display:block;margin:12px 14px -56px auto;z-index:2;background:#16233a;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:16px;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
+.modal .card .btn+.btn{margin-top:-2px}
+.lpulse{animation:lp 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lp{0%,100%{transform:scale(.88);opacity:.85}50%{transform:scale(1.12);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.letter{animation:none}.lpulse{animation:none}}
+</style>
+<button class="close" id="letterX">Chiudi</button>
+<div class="sheet"><div id="letterBody"></div></div>
+</div>
+
+<div id="warn" class="modal" hidden>
+<div class="card" role="alertdialog" aria-modal="true" aria-labelledby="wT">
+  <p class="mono tag">Attenzione</p>
+  <h2 id="wT"></h2>
+  <p id="wP" class="rmsg"></p>
+  <button class="btn" id="wBack"></button>
+  <button class="btn ghost" id="wGo">Vai al finale lo stesso</button>
+</div>
+</div>
 
 <div id="modal" class="modal" hidden>
 <style>
@@ -293,6 +321,7 @@ function emptyGrid(N){var g=[];for(var r=0;r<N;r++){g.push([]);for(var c=0;c<N;c
 function fresh(){return {lv:0,phase:"intro",levels:LEVELS.map(function(L){return {grid:emptyGrid(L.N),hist:[],sel:L.people[0].k,solved:false,answered:false}})}}
 var S=store.get();
 if(!S||!S.levels||S.levels.length!==LEVELS.length||S.levels.some(function(l,i){return !l.grid||l.grid.length!==LEVELS[i].N}))S=fresh();
+if(!S.read)S.read={};
 function save(){store.set(S)}
 var P,N,LS,SOL,PEOPLE;
 function setLevel(i){S.lv=i;P=LEVELS[i];N=P.N;LS=S.levels[i];SOL=Core.solve(P,P.clues,2)[0];PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p})}
@@ -349,6 +378,11 @@ var FEAT={
  panca:'<rect x="6" y="18" width="48" height="24" rx="2" fill="#c9c4b8" stroke="#8f897b" stroke-width="2"/><path d="M6 30h48" stroke="#b4ae9f" stroke-width="1"/>',
  sdraio:'<g transform="rotate(-12 30 30)"><rect x="20" y="8" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M20 16h20M20 26h20M20 36h20M20 46h20" stroke="#f4a93d" stroke-width="4"/></g>'
 };
+function letterSVG(read){
+  var h='<g transform="rotate(-9 30 30)"><rect x="17" y="21" width="28" height="20" rx="1.5" fill="#000" opacity=".2" transform="translate(1.5 2)"/>';
+  if(read)return h+'<rect x="15" y="14" width="30" height="33" rx="1.5" fill="#fffdf6" stroke="#b9ad8f" stroke-width="1.3"/><path d="M20 22h20M20 28h20M20 34h20M20 40h12" stroke="#c9bd9c" stroke-width="1.4"/></g>';
+  return h+'<rect x="17" y="21" width="28" height="20" rx="1.5" fill="#fffdf6" stroke="#b9ad8f" stroke-width="1.3"/><path d="M17 27.5h28M17 34.5h28" stroke="#d9cfb2" stroke-width="1.2"/><path d="M17 21l14 7l14-7" fill="none" stroke="#cfc4a4" stroke-width="1.1"/></g><circle class="lpulse" cx="30" cy="30" r="25" fill="none" stroke="#d9452f" stroke-width="2.2"/>';
+}
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
 function boardSVG(L,opt){
   opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+4,H=W,r,c,h='<svg viewBox="0 0 '+W+' '+H+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+H+'" fill="#e8eeef"/>';
@@ -358,7 +392,7 @@ function boardSVG(L,opt){
   var gr="";for(var i=0;i<=n;i++)gr+='M'+X(i)+' '+M+'V'+(M+n*Z)+'M'+M+' '+Y(i)+'H'+(M+n*Z);
   h+='<path d="'+gr+'" stroke="#16233a" stroke-opacity=".16" stroke-width="1"/>';
   for(r=0;r<n;r++)for(c=0;c<n;c++){var f=Core.featAt(L,r,c);if(f)h+='<g '+g(X(c),Y(r))+'>'+FEAT[f]+'</g>'}
-  for(r=0;r<n;r++)for(c=0;c<n;c++){var o=Core.objAt(L,r,c);if(o)h+='<g '+g(X(c),Y(r))+'>'+OBJ[o]+(L.keyArt&&L.keyCell===r+","+c?KEYART[L.keyArt]:"")+'</g>'}
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var o=Core.objAt(L,r,c);if(o)h+='<g '+g(X(c),Y(r))+'>'+OBJ[o]+(L.keyArt&&L.keyCell===r+","+c?KEYART[L.keyArt]:"")+(!opt.deco&&L.letter===r+","+c?letterSVG(opt.read):"")+'</g>'}
   // muri
   var w="";
   for(r=0;r<n;r++)for(c=0;c<n;c++){var R=Core.roomAt(L,r,c);
@@ -380,7 +414,7 @@ function boardSVG(L,opt){
     for(c=0;c<n;c++)h+='<text x="'+(X(c)+Z/2)+'" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+Core.L(c)+'</text>';
     for(r=0;r<n;r++)h+='<text x="9" y="'+(Y(r)+Z/2+4)+'" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+(r+1)+'</text>';
     h+='<g id="marks"></g><g pointer-events="none">'+top+'</g><g id="hits">';
-    for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<g class="cell" data-r="'+r+'" data-c="'+c+'" tabindex="'+(Core.objAt(L,r,c)?-1:0)+'" role="gridcell"><rect class="hit" x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'"/></g>';
+    for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<g class="cell" data-r="'+r+'" data-c="'+c+'" tabindex="'+(Core.objAt(L,r,c)&&L.letter!==r+","+c?-1:0)+'" role="gridcell"><rect class="hit" x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'"/></g>';
     h+='</g>';
   }else h+=top;
   return h+'</svg>';
@@ -455,6 +489,7 @@ function renderMarks(){
     else if(v){var p=PEOPLE[v];
       h+='<g class="tok"'+(lastSet===r+","+c?'':' style="animation:none"')+'><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="25" fill="#000" opacity=".25"/>'+avatar(p,cx,cy,26,bad[v]?"#d9452f":null)+'</g>';
       cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
+    else if(cell&&P.letter===r+","+c)cell.setAttribute("aria-label",Core.nm([r,c])+", foglietto piegato sul tavolo. Tocca per aprirlo");
     else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+P.objNames[ob].replace(/^(un|una|uno|il|la|l')\s?/,""):", vuota"))}
   }
   $("#marks").innerHTML=h;lastSet=null;
@@ -466,10 +501,13 @@ function renderClues(){var pos=positions();
   $("#clueList").innerHTML=P.clues.map(function(cl){var st=Core.clueState(P,cl,pos);return '<li class="'+(st===true?"ok":st===false?"no":"")+'"><span>'+lr(cl.t)+'</span></li>'}).join("")}
 function renderHud(){$("#lvNum").textContent="Livello "+(S.lv+1)+" di "+LEVELS.length;$("#lvTitle").textContent=P.title;
   $("#dots").innerHTML=LEVELS.map(function(L,i){return '<i class="'+(S.levels[i].answered?"ok":i===S.lv?"cur":"")+'"></i>'}).join("")}
-function renderAll(){renderMarks();renderPicker();renderClues();renderHud();$("#undoBtn").disabled=!LS.hist.length}
+function renderAll(){renderMarks();renderPicker();renderClues();renderHud();$("#undoBtn").disabled=!LS.hist.length;
+  // livello già risolto (si torna qui dall'avviso): niente strumenti, solo il tasto per il finale
+  $(".tools").style.display=LS.answered?"none":"";$("#picker").style.display=LS.answered?"none":"";$("#finBtn").hidden=!LS.answered}
 function note(msg,kind){$("#noteText").innerHTML=lr(msg);$("#note").className="note"+(kind?" "+kind:"");$("#note").hidden=false}
 function hideNote(){$("#note").hidden=true}
 function tapCell(r,c){
+  if(P.letter===r+","+c){openLetter();return}
   if(LS.solved)return;
   var ob=Core.objAt(P,r,c);
   if(ob){note(Core.nm([r,c])+": qui c'è "+P.objNames[ob]+". Nessuno può starci.");return}
@@ -521,7 +559,7 @@ function openQ(){
         $$(".opt").forEach(function(x){x.disabled=true});LS.answered=true;renderHud();
         var nextI=S.lv+1;if(last)S.phase="reveal";else S.lv=nextI;save();
         var nx=$("#rNext");nx.hidden=false;nx.textContent=last?"Avanti":"Livello successivo";
-        nx.onclick=function(){$("#modal").hidden=true;if(last)toReveal();else{setLevel(nextI);toPlay()}};nx.focus();
+        nx.onclick=function(){$("#modal").hidden=true;if(last)gateReveal();else{setLevel(nextI);toPlay()}};nx.focus();
       }else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("#rMsg").textContent=p.n+" è "+P.roomInfo[Core.roomAt(P,SOL[p.k][0],SOL[p.k][1])].at+". Guarda chi c'è "+P.roomInfo[P.key].at+".";$("#rMsg").className="rmsg"}
     });box.appendChild(b);
   });
@@ -565,13 +603,40 @@ function drawTour(instant){
     if(!done)tour=requestAnimationFrame(frame);else{tour=null;park();fades(true)}}
   tour=requestAnimationFrame(frame);
 }
-function toReveal(){show("reveal");$("#reveal").scrollTop=0;drawTour(false)}
+function toReveal(){S.phase="reveal";save();show("reveal");$("#reveal").scrollTop=0;drawTour(false)}
 $("#mapAgain").addEventListener("click",function(){drawTour(false)});
+
+/* ---------- lettera per Martina ---------- */
+// Il testo della lettera va qui. Per andare a capo basta un invio; una riga vuota separa i paragrafi.
+var LETTERA="";
+function openLetter(){
+  S.read[S.lv]=true;save();
+  $("#letterBody").textContent=LETTERA;$("#letter").hidden=false;$("#letter").scrollTop=0;$("#letterX").focus();
+}
+function closeLetter(){
+  $("#letter").hidden=true;
+  $("#board").innerHTML=boardSVG(P,{read:!!S.read[S.lv]});renderAll();
+}
+$("#letterX").addEventListener("click",closeLetter);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#letter").hidden)closeLetter()});
+// prima del finale: se c'è una lettera non aperta, si avvisa
+function unread(){var u=[];LEVELS.forEach(function(L,i){if(L.letter&&!S.read[i])u.push(i)});return u}
+function gateReveal(){
+  var u=unread();if(!u.length){toReveal();return}
+  var nums=u.map(function(i){return i+1}),first=u[0];
+  $("#wT").textContent=nums.length>1?"Attenzione: nei livelli "+nums.slice(0,-1).join(", ")+" e "+nums[nums.length-1]+" non hai ancora letto tutto.":"Attenzione: nel livello "+nums[0]+" non hai ancora letto tutto.";
+  $("#wP").textContent=LEVELS[first].letterHint||"";
+  $("#wBack").textContent="Torna al livello "+(first+1);
+  $("#warn").hidden=false;$("#wBack").focus();
+  $("#wBack").onclick=function(){$("#warn").hidden=true;setLevel(first);S.phase="play";save();toPlay()};
+  $("#wGo").onclick=function(){$("#warn").hidden=true;toReveal()};
+}
+$("#finBtn").addEventListener("click",gateReveal);
 
 /* ---------- avvio ---------- */
 function toPlay(){
   show("play");hideNote();
-  $("#board").innerHTML=boardSVG(P);$("#main").scrollTop=0;
+  $("#board").innerHTML=boardSVG(P,{read:!!S.read[S.lv]});$("#main").scrollTop=0;
   renderAll();
   if(LS.solved&&!LS.answered)setTimeout(openQ,300);
   else if(!LS.hist.length)note(P.intro);
@@ -584,7 +649,7 @@ $("#hintBtn").addEventListener("click",hint);
 $("#checkBtn").addEventListener("click",check);
 $("#noteX").addEventListener("click",hideNote);
 $("#rulesBtn").addEventListener("click",openRules);
-$("#goBtn").addEventListener("click",function(){if(S.phase==="reveal"){toReveal();return}if(S.phase==="intro"){S.phase="play";save()}toPlay()});
+$("#goBtn").addEventListener("click",function(){if(S.phase==="reveal"){gateReveal();return}if(S.phase==="intro"){S.phase="play";save()}toPlay()});
 function reset(){store.clear();S=fresh();location.reload()}
 $("#resetBtn").addEventListener("click",reset);
 $("#replayBtn").addEventListener("click",reset);
