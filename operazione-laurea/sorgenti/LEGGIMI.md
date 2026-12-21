@@ -12,3 +12,9 @@ Questi file servono a rigenerare `../index.html`. Non servono per giocare.
 - `e2e2.js`: prova con Playwright su 390x700, salva screenshot in `shots/`.
 
 Dopo ogni modifica: `node ../solver.js` deve dire che tutti i livelli hanno soluzione unica.
+
+## Sito (GitHub Pages)
+
+`node sito.js <cartella>` prepara il sito a partire da `../index.html`: aggiunge manifest,
+icone (`icone/`) e service worker, così il gioco si installa sul telefono e funziona offline.
+Il contenuto della cartella va copiato nel repository `emanuelaimparato.github.io`.
