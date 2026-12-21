@@ -1332,7 +1332,7 @@ var P,N,LS,SOL,PEOPLE;
 function setLevel(i){S.lv=i;P=LEVELS[i];N=P.N;LS=S.levels[i];SOL=Core.solve(P,P.clues,2)[0];PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p})}
 function show(id){$$(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
 function esc(t){return String(t).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
-var RULES=["Una sola persona per riga e una sola per colonna.","Sinistra è il lato blu della piantina, destra il lato arancione.","Nessuno può stare sugli arredi (pilastri, siepi, banchi, distributori...). Su sedie, panche e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. \"In diagonale\" vuol dire in una delle quattro celle d'angolo vicine.","\"Più in alto\" e \"più a sinistra\" si riferiscono alla piantina, non ai piani dell'edificio.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco la svuota."];
+var RULES=["Una sola persona per riga e una sola per colonna.","Sinistra è il lato blu della piantina, destra il lato arancione.","Nessuno può stare sugli arredi (pilastri, siepi, banchi, distributori...). Su sedie, panche e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. \"In diagonale\" vuol dire in una delle quattro celle d'angolo vicine.","\"Più in alto\" e \"più a sinistra\" si riferiscono alla piantina, non ai piani dell'edificio.","Come si gioca: prima scegli in basso la persona da piazzare, poi tocca una cella della piantina.","1 tocco: metti una ✕, per segnare che lì non c'è nessuno.","2 tocchi: ci metti la persona che hai scelto. Se era già in un'altra cella, si sposta qui.","3 tocchi: la cella torna vuota."];
 
 /* ---------- disegno ---------- */
 var M=20,Z=60;
