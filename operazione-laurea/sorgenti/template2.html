@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#16233a; --glass:#2d8f95; --tomato:#d9452f; --sun:#f4a93d; --ok:#2f9e76; --paper:#e8eeef; --card:#fbfcfc;
+  --ink:#16233a; --glass:#2d8f95; --tomato:#d9452f; --sun:#f4a93d; --ok:#2f9e76; --paper:#e8eeef; --card:#fbfcfc; --sx:#2563c9; --dx:#d06a00;
   --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"DM Mono",ui-monospace,Menlo,monospace;
@@ -25,6 +25,7 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 #app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
+.sx{color:var(--sx);font-weight:800}.dx{color:var(--dx);font-weight:800}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .btn{background:var(--ink);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-weight:700;font-size:17px;min-height:50px}
 .btn:active{transform:translateY(1px)}
@@ -297,7 +298,7 @@ var P,N,LS,SOL,PEOPLE;
 function setLevel(i){S.lv=i;P=LEVELS[i];N=P.N;LS=S.levels[i];SOL=Core.solve(P,P.clues,2)[0];PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p})}
 function show(id){$$(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
 function esc(t){return String(t).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
-var RULES=["Una sola persona per riga e una sola per colonna.","Nessuno può stare sugli arredi (pilastri, siepi, banchi, distributori...). Su sedie, panche e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. \"In diagonale\" vuol dire in una delle quattro celle d'angolo vicine.","\"Più in alto\" e \"più a sinistra\" si riferiscono alla piantina, non ai piani dell'edificio.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco la svuota."];
+var RULES=["Una sola persona per riga e una sola per colonna.","Sinistra è il lato blu della piantina, destra il lato arancione.","Nessuno può stare sugli arredi (pilastri, siepi, banchi, distributori...). Su sedie, panche e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. \"In diagonale\" vuol dire in una delle quattro celle d'angolo vicine.","\"Più in alto\" e \"più a sinistra\" si riferiscono alla piantina, non ai piani dell'edificio.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco la svuota."];
 
 /* ---------- disegno ---------- */
 var M=20,Z=60;
@@ -350,7 +351,7 @@ var FEAT={
 };
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
 function boardSVG(L,opt){
-  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+W+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+W+'" fill="#e8eeef"/>';
+  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+12,H=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+H+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+H+'" fill="#e8eeef"/>';
   for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+FILL[L.roomInfo[Core.roomAt(L,r,c)].s]+'"/>';
   // fasce grigie della piazza (lastre più scure in diagonale, come nelle foto)
   if(L.stripes)L.stripes.forEach(function(s){h+='<path d="'+s+'" stroke="#a9a59c" stroke-width="7" opacity=".55" fill="none"/>'});
@@ -369,6 +370,9 @@ function boardSVG(L,opt){
   (L.walls||[]).forEach(function(wl){h+='<path d="'+wl.d+'" stroke="'+wl.c+'" stroke-width="'+(wl.w||6)+'" fill="none"/>'});
   if(L.decor)h+=L.decor;
   (L.windows||[]).forEach(function(d){h+='<path d="'+d+'" stroke="#16233a" stroke-width="7"/><path d="'+d+'" stroke="#9bd6f0" stroke-width="3.5"/>'});
+  // lato sinistro blu e lato destro arancione, come le parole negli indizi
+  h+='<rect x="12.5" y="'+(M-2)+'" width="5.5" height="'+(n*Z+4)+'" rx="2.5" fill="#2563c9"/><rect x="'+(M+n*Z+3.5)+'" y="'+(M-2)+'" width="5.5" height="'+(n*Z+4)+'" rx="2.5" fill="#d06a00"/>';
+  h+='<text x="10" y="13" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="9.5" fill="#2563c9">SX</text><text x="'+(W-1)+'" y="13" text-anchor="end" font-family="Figtree,sans-serif" font-weight="800" font-size="9.5" fill="#d06a00">DX</text>';
   var top="";if(L.extra)top+=L.extra;
   // nomi delle stanze, sopra le persone
   Object.keys(L.roomInfo).forEach(function(R){var I=L.roomInfo[R];if(!I.lab)return;var lc=I.lab,t=I.n.toUpperCase(),tw=t.length*5.6+8;
@@ -456,12 +460,13 @@ function renderMarks(){
 }
 function renderPicker(){var pos=positions();
   $("#picker").innerHTML=P.people.map(function(p){return '<button type="button" role="radio" aria-checked="'+(LS.sel===p.k)+'" class="pk'+(LS.sel===p.k?" sel":"")+(pos[p.k]?" done":"")+'" data-k="'+p.k+'"><span class="dot">'+avatarSVG(p,30)+'</span><span class="nm">'+esc(p.n)+'</span></button>'}).join("")}
+function lr(t){return esc(t).replace(/\b(sinistra)\b/gi,'<b class="sx">$1</b>').replace(/\b(destra)\b/gi,'<b class="dx">$1</b>')}
 function renderClues(){var pos=positions();
-  $("#clueList").innerHTML=P.clues.map(function(cl){var st=Core.clueState(P,cl,pos);return '<li class="'+(st===true?"ok":st===false?"no":"")+'">'+esc(cl.t)+'</li>'}).join("")}
+  $("#clueList").innerHTML=P.clues.map(function(cl){var st=Core.clueState(P,cl,pos);return '<li class="'+(st===true?"ok":st===false?"no":"")+'"><span>'+lr(cl.t)+'</span></li>'}).join("")}
 function renderHud(){$("#lvNum").textContent="Livello "+(S.lv+1)+" di "+LEVELS.length;$("#lvTitle").textContent=P.title;
   $("#dots").innerHTML=LEVELS.map(function(L,i){return '<i class="'+(S.levels[i].answered?"ok":i===S.lv?"cur":"")+'"></i>'}).join("")}
 function renderAll(){renderMarks();renderPicker();renderClues();renderHud();$("#undoBtn").disabled=!LS.hist.length}
-function note(msg,kind){$("#noteText").textContent=msg;$("#note").className="note"+(kind?" "+kind:"");$("#note").hidden=false}
+function note(msg,kind){$("#noteText").innerHTML=lr(msg);$("#note").className="note"+(kind?" "+kind:"");$("#note").hidden=false}
 function hideNote(){$("#note").hidden=true}
 function tapCell(r,c){
   if(LS.solved)return;
@@ -523,7 +528,7 @@ function openQ(){
 }
 function openRules(){
   $("#rTag").textContent="Regole";
-  $("#rList").innerHTML=RULES.concat(P.rulesExtra||[]).map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+  $("#rList").innerHTML=RULES.concat(P.rulesExtra||[]).map(function(t){return "<li><span>"+lr(t)+"</span></li>"}).join("");
   $("#rQ").textContent=P.question;$("#rOpts").innerHTML="";$("#rMsg").textContent="";
   var nx=$("#rNext");nx.hidden=false;nx.textContent="Torna alla piantina";nx.onclick=function(){$("#modal").hidden=true};
   $("#modal").hidden=false;
@@ -586,7 +591,7 @@ setLevel(Math.min(S.lv||0,LEVELS.length-1));
 $("#introArt").innerHTML=boardSVG(LEVELS[0],{deco:true}).replace('viewBox="0 0 '+(M+LEVELS[0].N*Z+4)+' '+(M+LEVELS[0].N*Z+4)+'"','viewBox="'+(M-2)+' '+(M+70)+' '+(LEVELS[0].N*Z+4)+' '+(LEVELS[0].N*Z*10/16)+'" preserveAspectRatio="xMidYMid slice"');
 var seen={},all=[];LEVELS.forEach(function(L){L.people.forEach(function(p){if(!seen[p.k]){seen[p.k]=1;all.push(p)}})});
 $("#cast").innerHTML=all.map(function(p){return "<div>"+avatarSVG(p,48)+"<span>"+esc(p.n)+"</span></div>"}).join("");
-$("#rulesIntro").innerHTML=RULES.map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+$("#rulesIntro").innerHTML=RULES.map(function(t){return "<li><span>"+lr(t)+"</span></li>"}).join("");
 $("#lvList").innerHTML=LEVELS.map(function(L,i){return '<li class="'+(S.levels[i].answered?"ok":"")+'"><b>'+L.N+'×'+L.N+'</b>'+esc(L.title)+' · '+L.people.length+' persone</li>'}).join("");
 if(S.phase!=="intro"){$("#resetBtn").hidden=false;$("#goBtn").textContent="Continua"}
 })();

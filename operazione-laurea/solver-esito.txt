@@ -25,7 +25,7 @@
    4. 19 soluzioni  - Andrea è nella stessa riga di un cestino.
    5. 13 soluzioni  - Camilla non è sul prato ed è nella stessa colonna del lampione.
    6. 2 soluzioni  - Matteo è più in alto di Gigione.
-   7. 3 soluzioni  - Camilla è nella colonna subito a sinistra di quella di Gigione.
+   7. 3 soluzioni  - Gigione è nella colonna subito a destra di quella di Camilla.
 
 === Livello 2 · Il primo piano: 7x7, 7 persone, 11 indizi
   OK   solver indipendente (54888 tentativi): 1 soluzioni (deve essere 1)
@@ -55,11 +55,11 @@
    4. 7 soluzioni  - Angelo è nella stessa stanza di Matteo.
    5. 13 soluzioni  - Martina è nella stessa colonna di un cestino.
    6. 3 soluzioni  - Serena è più a sinistra di Manu.
-   7. 8 soluzioni  - Angelo è nella colonna subito a sinistra di quella di Serena.
+   7. 8 soluzioni  - Serena è nella colonna subito a destra di quella di Angelo.
    8. 10 soluzioni  - Serena è nella riga subito sopra quella di Manu.
    9. 13 soluzioni  - Conny è nella colonna subito a sinistra di quella di Carmine.
    10. ancora unica  - Martina è nella stessa stanza di Carmine.
-   11. 5 soluzioni  - Serena è nella colonna subito a sinistra di quella di Matteo.
+   11. 5 soluzioni  - Matteo è nella colonna subito a destra di quella di Serena.
 
 === Livello 3 · L'ultimo piano: 8x8, 8 persone, 14 indizi
   OK   solver indipendente (952623 tentativi): 1 soluzioni (deve essere 1)
@@ -86,7 +86,7 @@
    8. Restano libere solo la riga 8 e la colonna E, e manca solo Cristina. Quindi Cristina va in E8 (rispetta anche gli indizi 12 e 13).
   Senza ciascun indizio:
    1. 4 soluzioni  - Serena è accanto a un condotto dell'aria.
-   2. 4 soluzioni  - Martina è nella colonna subito a sinistra di quella di Serena.
+   2. 4 soluzioni  - Serena è nella colonna subito a destra di quella di Martina.
    3. 4 soluzioni  - Carmine e Martina sono in stanze diverse.
    4. 4 soluzioni  - Martina è nella riga subito sopra quella di Carmine.
    5. 4 soluzioni  - Gigione è nella stessa riga di un pilastro.
@@ -95,8 +95,8 @@
    8. 6 soluzioni  - Manu è accanto a un banco.
    9. ancora unica  - Manu è più a sinistra di Angelo.
    10. ancora unica  - Manu è nella riga subito sopra quella di Angelo.
-   11. 3 soluzioni  - Camilla è più a sinistra di Serena.
-   12. ancora unica  - Cristina è più a sinistra di Angelo.
+   11. 3 soluzioni  - Serena è più a destra di Camilla.
+   12. ancora unica  - Angelo è più a destra di Cristina.
    13. 6 soluzioni  - Serena è nella riga subito sopra quella di Cristina.
    14. ancora unica  - Carmine e Manu sono in stanze diverse.
 

@@ -39,9 +39,10 @@ function text(L,c){
    case "diff":return nm(c.p)+" e "+nm(c.q)+" sono in stanze diverse.";
    case "above":return nm(c.p)+" è più in alto di "+nm(c.q)+".";
    case "below":return nm(c.p)+" è più in basso di "+nm(c.q)+".";
-   case "left":return nm(c.p)+" è più a sinistra di "+nm(c.q)+".";
+   // a indizi alterni la stessa relazione è detta al contrario, così compaiono sia "sinistra" sia "destra"
+   case "left":L._lr=(L._lr||0)+1;return L._lr%2?nm(c.p)+" è più a sinistra di "+nm(c.q)+".":nm(c.q)+" è più a destra di "+nm(c.p)+".";
    case "dabove":return nm(c.p)+" è nella riga subito sopra quella di "+nm(c.q)+".";
-   case "dleft":return nm(c.p)+" è nella colonna subito a sinistra di quella di "+nm(c.q)+".";
+   case "dleft":L._lr=(L._lr||0)+1;return L._lr%2?nm(c.p)+" è nella colonna subito a sinistra di quella di "+nm(c.q)+".":nm(c.q)+" è nella colonna subito a destra di quella di "+nm(c.p)+".";
    case "diag":return nm(c.p)+" e "+nm(c.q)+" sono in due celle vicine in diagonale.";
   }
   return nm(c.p)+" "+vp(L,c)+".";
