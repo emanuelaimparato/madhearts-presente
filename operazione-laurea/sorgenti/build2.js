@@ -7,6 +7,8 @@ var NOUN={
  albero:["a un'aiuola con l'albero","di un'aiuola con l'albero","a nessuna aiuola con l'albero","di nessuna aiuola con l'albero"],
  lampione:["al lampione","del lampione","al lampione","del lampione"],
  siepe:["a una siepe","di una siepe","a nessuna siepe","di nessuna siepe"],
+ alloro:["alla corona d'alloro","della corona d'alloro","alla corona d'alloro","della corona d'alloro"],
+ scale:["alla scala per il parcheggio","della scala per il parcheggio","alla scala per il parcheggio","della scala per il parcheggio"],
  tavolo:["al tavolo blu","del tavolo blu","al tavolo blu","del tavolo blu"],
  banco:["a un banco","di un banco","a nessun banco","di nessun banco"],
  distributore:["a un distributore","di un distributore","a nessun distributore","di nessun distributore"],
@@ -46,30 +48,32 @@ function text(L,c){
 }
 var EXTRA=[
  {styles:{P:"portico",B:"legno",Z:"piazza",G:"griglia",V:"prato"},lab:{P:[0,0],B:[1,4],Z:[1,2],G:[2,4],V:[3,0]},
-  objNames:{colonna:"un pilastro",cestino:"un cestino",scatola:"la scatola con il gattino",ciminiera:"la ciminiera della Cirio",albero:"un'aiuola con un albero",lampione:"un lampione",siepe:"una siepe",tavolo:"il tavolo blu"},
-  extra:'<rect x="'+(X(3)+2)+'" y="'+(M+2)+'" width="'+(3*Z-4)+'" height="13" fill="#2b3f9a"/><text x="'+(X(3)+1.5*Z)+'" y="'+(M+11.5)+'" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.2" fill="#fff" letter-spacing=".6">ALLA FONTE DELLE SCIENZE</text>'+
+  objNames:{colonna:"un pilastro",cestino:"un cestino",alloro:"la corona d'alloro",ciminiera:"la ciminiera della Cirio",albero:"un'aiuola con un albero",lampione:"un lampione",siepe:"una siepe",scale:"la scala per il parcheggio",tavolo:"il tavolo blu"},
+  extra:''+
         '<path d="M'+(M+2)+' '+(M+2)+'H'+(X(3)-2)+'" stroke="#4b5257" stroke-width="7"/>',
-  keyText:"Sulla pedana di legno, davanti all'edificio blu, c'è una scatola di cartone. Dentro c'è un gattino.",
-  question:"Chi è sulla pedana con il gattino?",answer:"Sulla pedana c'è solo {x}.",
-  intro:"Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati e la pedana davanti all'edificio blu. Sei persone da rimettere al loro posto.",
+  keyText:"Sulla pedana di legno qualcuno ha lasciato una corona d'alloro. Per ora è in prestito.",
+  question:"Chi è sulla pedana con la corona d'alloro?",answer:"Sulla pedana c'è solo {x}.",
+  intro:"Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati, la pedana di legno e la scala che scende al parcheggio. Sei persone da rimettere al loro posto.",
   rulesExtra:["Al coperto c'è solo l'ingresso, sotto il portale. Il resto è all'aperto."]},
- {styles:{A:"aula",S:"verde",K:"corridoio",E:"acciaio",W:"bagno"},lab:{A:[0,0],S:[0,4],K:[3,3],E:[4,3],W:[4,0]},
+ {styles:{A:"aula",S:"verde",K:"corridoio",E:"ascensore",W:"bagno"},lab:{A:[0,0],S:[0,4],K:[3,3],E:[4,3],W:[4,0]},
   objNames:{banco:"un banco",cestino:"un cestino",tavolino:"il tavolino con il caffè",distributore:"un distributore",colonna:"un pilastro",lavandino:"un lavandino"},
   windows:['M'+(X(0)+8)+' '+M+'H'+(X(4)-8),'M'+M+' '+(M+8)+'V'+(Y(3)-8)],
   walls:[{c:"#2fa560",w:6,d:'M'+(X(4)+4)+' '+(M+4)+'H'+(X(7)-4)+'V'+(Y(3)-4)+'H'+(X(5)+4)+'V'+(Y(2)-4)+'H'+(X(4)+4)+'Z'},
          {c:"#3fbf5a",w:5,d:'M'+(M+5)+' '+(Y(4)+6)+'V'+(Y(7)-6)},
          {c:"#7cc242",w:4,d:'M'+(X(5)-5)+' '+(Y(4)+8)+'V'+(Y(6)-8)}],
+decor:'<rect x="'+(X(3)+6)+'" y="'+(Y(6)-12)+'" width="'+(2*Z-12)+'" height="8" rx="1.5" fill="#d7eef6" stroke="#8fa3ad"/><path d="M'+(X(3)+14)+' '+(Y(6)-5)+'l5-6M'+(X(3)+22)+' '+(Y(6)-5)+'l5-6M'+(X(4)+20)+' '+(Y(6)-5)+'l5-6" stroke="#fff" stroke-width="1.6"/><path d="M'+(X(3)+6)+' '+(Y(4)+8)+'V'+(Y(6)-18)+'" stroke="#c3c8cd" stroke-width="2.5" stroke-linecap="round"/>',
   keyArt:"caffe",keyCell:"1,5",
   keyText:"Sul tavolino della sala verde c'è un caffè del distributore, ancora caldo.",
   question:"Di chi è il caffè?",answer:"Nella sala verde c'è solo {x}: il caffè è suo.",
   intro:"Il primo piano: l'aula con le finestre a nastro, il corridoio con i distributori, gli ascensori, i bagni e la sala verde. Sette persone.",
   rulesExtra:["Qui è tutto al chiuso. Solo l'aula ha le finestre."]},
- {styles:{R:"scuro",A:"aula",K:"corridoio",E:"acciaio",G:"scuro",T:"tetto"},lab:{R:[0,0],A:[0,3],K:[2,1],E:[3,1],G:[3,6],T:[6,0]},
+ {styles:{R:"rosso",A:"aula",K:"corridoio",E:"ascensore",G:"piastrelle",T:"tetto"},lab:{R:[0,0],A:[0,3],K:[2,1],E:[3,1],G:[3,6],T:[6,0]},
   objNames:{cestino:"un cestino",banco:"un banco",cattedra:"la cattedra",distributore:"il distributore",colonna:"un pilastro",condotto:"un condotto dell'aria",impianto:"l'impianto del tetto",tavolino:"il tavolino con la pizza"},
   windows:['M'+(X(3)+8)+' '+M+'H'+(X(8)-8),'M'+X(8)+' '+(M+8)+'V'+(Y(3)-8)],
   walls:[{c:"#c0392b",w:6,d:'M'+(M+4)+' '+(M+4)+'H'+(X(3)-4)+'V'+(Y(2)-4)+'H'+(M+4)+'Z'},
          {c:"#f2c230",w:6,d:'M'+(X(6)+4)+' '+(Y(3)+4)+'H'+(X(8)-4)+'V'+(Y(6)-4)+'H'+(X(6)+4)+'Z'},
          {c:"#e8eef0",w:3,d:'M'+(M+3)+' '+Y(6)+'V'+(Y(8)-3)+'H'+(X(5)-3)}],
+decor:'<rect x="'+(X(1)+4)+'" y="'+(Y(3)+8)+'" width="8" height="'+(2*Z-16)+'" rx="1.5" fill="#d7eef6" stroke="#8fa3ad"/><path d="M'+(X(1)+5)+' '+(Y(3)+22)+'l6-6M'+(X(1)+5)+' '+(Y(3)+32)+'l6-6M'+(X(1)+5)+' '+(Y(4)+20)+'l6-6" stroke="#fff" stroke-width="1.6"/><path d="M'+(X(2)-5)+' '+(Y(3)+8)+'V'+(Y(5)-8)+'" stroke="#7cc242" stroke-width="4"/>',
   keyArt:"pizza",keyCell:"3,7",
   keyText:"Sul tavolino del balconcino giallo c'è un cartone di pizza aperto.",
   question:"Chi ha portato la pizza?",answer:"Sul balconcino giallo c'è solo {x}.",
@@ -93,15 +97,13 @@ var out=D.LEVELS.map(function(L,i){
   d.steps.forEach(function(st,si){var bc=Core.baseCells(lv,Core.flat(clues),st.p,st.snap.pl);bc.used.forEach(function(ci){if(first[ci]>si)first[ci]=si})});
   clues=clues.map(function(c,j){return {c:c,o:first[j]*10+j*0.01}}).sort(function(a,b){return a.o-b.o}).map(function(x){return x.c});
   lv.clues=clues;
-  ["objNames","windows","walls","extra","keyArt","keyCell","keyText","question","answer","intro","rulesExtra"].forEach(function(k){if(E[k]!==undefined)lv[k]=E[k]});
+  ["objNames","windows","walls","extra","decor","keyArt","keyCell","keyText","question","answer","intro","rulesExtra"].forEach(function(k){if(E[k]!==undefined)lv[k]=E[k]});
   var s=Core.solve(lv,clues,3);if(s.length!==1)throw new Error("livello "+i+" non unico");
   if(JSON.stringify(s[0])!==JSON.stringify(best.sol))throw new Error("soluzione diversa "+i);
   return lv;
 });
 var t=fs.readFileSync(__dirname+"/template2.html","utf8");
-var old=fs.readFileSync(__dirname+"/template.html","utf8");
-var rev=old.slice(old.indexOf('<section id="reveal"'),old.indexOf('</section>',old.indexOf('<section id="reveal"'))+10);
 var core=fs.readFileSync(__dirname+"/core.js","utf8").replace('if(typeof module!=="undefined")module.exports=Core;\n','').trim();
-t=t.replace("<!--REVEAL-->",rev).replace("/*CORE*/",core).replace("/*LEVELS*/",JSON.stringify(out,null,1));
+t=t.replace("/*CORE*/",core).replace("/*LEVELS*/",JSON.stringify(out,null,1));
 fs.writeFileSync(process.argv[2],t);
 out.forEach(function(lv,i){console.log("L"+(i+1),lv.title);lv.clues.forEach(function(c,j){console.log("  "+(j+1)+". "+c.t)})});

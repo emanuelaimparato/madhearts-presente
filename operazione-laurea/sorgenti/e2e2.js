@@ -42,8 +42,13 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     await pg.click('#rNext');await pg.waitForTimeout(400);
   }
   console.log('schermata finale:',await pg.evaluate(()=>document.querySelector('.screen.on').id),await ov());
-  await pg.screenshot({path:SH+'n40-reveal.png'});
-  await pg.reload();await pg.waitForTimeout(300);await pg.screenshot({path:SH+'n41-intro-fine.png'});
+  await pg.waitForTimeout(2600);await pg.screenshot({path:SH+'n40-reveal-meta.png'});
+  await pg.waitForTimeout(5200);await pg.screenshot({path:SH+'n41-reveal-fine.png'});
+  await pg.screenshot({path:SH+'n42-reveal-tutto.png',fullPage:true});
+  console.log('  didascalia:',await pg.textContent('#mapStep'),'| premio visibile:',await pg.evaluate(()=>getComputedStyle(document.querySelector('#prize')).opacity));
+  await pg.reload();await pg.waitForTimeout(300);await pg.click('#goBtn');await pg.waitForTimeout(8000);
+  console.log('  dopo reload sul finale:',await pg.textContent('#mapStep'),await pg.evaluate(()=>document.querySelector('#duo').getAttribute('transform')));
+  await pg.reload();await pg.waitForTimeout(300);await pg.screenshot({path:SH+'n43-intro-fine.png'});
   console.log('errori console:',errs);
   await b.close();
 })();

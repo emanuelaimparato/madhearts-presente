@@ -13,7 +13,7 @@ var LEVELS=[
   rooms:["PPPBBB","PPZZBB","ZZZZGG","VVZZGG","VVZZZG","VVVZZZ"],
   roomInfo:{P:{n:"ingresso",in:true,at:"all'ingresso"},B:{n:"pedana",in:false,at:"sulla pedana di legno"},Z:{n:"piazza",in:false,at:"in piazza"},G:{n:"grigliati",in:false,at:"sui grigliati"},V:{n:"prato",in:false,at:"sul prato"}},
   inWord:["al coperto","all'aperto"],
-  objects:{"1,1":"colonna","0,2":"cestino","0,4":"scatola","2,2":"ciminiera","4,3":"albero","2,0":"lampione","3,1":"siepe","5,1":"siepe","3,4":"tavolo"},
+  objects:{"1,1":"colonna","0,2":"cestino","0,4":"alloro","2,2":"ciminiera","4,3":"albero","2,0":"lampione","3,1":"siepe","5,1":"scale","3,4":"tavolo"},
   features:{"1,0":"panca","5,4":"panca"},
   cast:["martina","manu","andrea","camilla","gigione","matteo"],key:"B"},
  {id:"primo",title:"Il primo piano",N:7,

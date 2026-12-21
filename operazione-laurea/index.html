@@ -31,7 +31,6 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 .btn.sun{background:var(--tomato)}
 .rules{padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
-@keyframes fall{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(112vh) rotate(720deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -165,47 +164,104 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 </div>
 </div>
 
-<section id="reveal" class="screen" aria-label="Il regalo">
+<section id="reveal" class="screen" aria-label="Il premio">
 <style>
-#reveal{overflow-y:auto;background:linear-gradient(180deg,#16233a 0,#16233a 230px,var(--paper) 230px)}
-#reveal .wrap{padding:max(22px,env(safe-area-inset-top)) 18px max(34px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+#reveal{overflow-y:auto;background:linear-gradient(180deg,#16233a 0,#16233a 210px,var(--paper) 210px)}
+#reveal .wrap{padding:max(22px,env(safe-area-inset-top)) 16px max(34px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 #reveal .head{color:#fff;display:flex;flex-direction:column;gap:6px}
-#reveal .full{font-family:var(--display);font-weight:800;font-size:clamp(46px,16vw,70px);line-height:.9;color:var(--sun);letter-spacing:-.03em}
+#reveal .head .mono{color:var(--sun)}
 #reveal h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,40px);line-height:1;text-wrap:balance}
-#reveal .when{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
-#reveal .when b{font-family:var(--display);font-size:30px;line-height:1;font-weight:800}
-#reveal ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
-#reveal li{counter-increment:s;background:var(--card);border-radius:14px;padding:12px 14px 12px 52px;position:relative;font-size:16px;line-height:1.35}
-#reveal li::before{content:counter(s);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--tomato);color:#fff;font-family:var(--mono);font-size:14px;display:grid;place-items:center}
+#reveal .head p:last-child{font-size:16px;opacity:.85;line-height:1.35}
+.mapcard{background:var(--card);border-radius:18px;padding:8px;box-shadow:0 2px 0 rgba(22,35,58,.12)}
+.mapcard svg{display:block;width:100%;height:auto;border-radius:12px}
+.mapcap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px 2px;font-size:13px;min-height:30px}
+.mapcap span{opacity:.8}
+.mapcap button{background:none;border:0;text-decoration:underline;font-size:13px;color:var(--ink);padding:4px 0;flex:none}
+.prize{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-left:10px solid var(--tomato)}
+.prize b.big{font-family:var(--display);font-size:24px;line-height:1.1;font-weight:800;text-wrap:balance}
+.prize p{font-size:16px;line-height:1.4}
+#reveal ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+#reveal li{background:var(--card);border-radius:14px;padding:12px 14px 12px 52px;position:relative;font-size:15px;line-height:1.35}
+#reveal li i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--tomato);color:#fff;font:normal 14px var(--mono);display:grid;place-items:center}
+#reveal li.soft i{background:#9aa5ad}
 #reveal li b{display:block;font-size:18px}
-.ticket{background:#fff;border-radius:14px;border-left:10px solid var(--glass);padding:14px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 0 rgba(22,35,58,.12)}
-.ticket.t2{border-left-color:var(--tomato)}
-.ticket b{font-family:var(--display);font-size:21px;line-height:1.05;font-weight:800}
-.ticket small{font-size:13px}
-.closing{font-size:17px;line-height:1.45;padding:2px 4px}
-#reveal .replay{align-self:flex-start;background:none;border:0;text-decoration:underline;font-size:14px;opacity:.7;padding:6px 0}
-#confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-#confetti i{position:absolute;top:0;width:9px;height:14px;animation:fall linear forwards}
+.closing{font-size:16px;line-height:1.45;padding:2px 4px}
+#reveal .replay{align-self:flex-start;background:none;border:0;text-decoration:underline;font-size:14px;opacity:.7;padding:6px 0;color:var(--ink)}
+.fade{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.fade.on{opacity:1;transform:none}
+#napoli .pin{opacity:0;transition:opacity .4s}
+#napoli .pin.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.fade{transition:none}#napoli .pin{transition:none}}
 </style>
-<div id="confetti" aria-hidden="true"></div>
 <div class="wrap">
   <div class="head">
-    <p class="mono">Batteria ripristinata</p>
-    <div class="full">100%</div>
-    <h1>Congratulazioni, Martina</h1>
+    <p class="mono">Tre livelli risolti</p>
+    <h1>Congratulazioni, dottoressa</h1>
+    <p>Da San Giovanni a Napoli, domenica 3 gennaio.</p>
   </div>
-  <div class="when"><span class="mono" style="color:var(--tomato)">Il regalo</span><b>Domenica 3 gennaio</b><span>Una giornata a Napoli, con Manu. Il caricabatterie torna quel giorno.</span></div>
-  <ol>
-    <li><b>Galleria Borbonica</b>La mattina, sottoterra.</li>
-    <li><b>Pranzo</b>A metà giornata, senza fretta.</li>
-    <li><b>Cimitero delle Fontanelle</b>Il pomeriggio.</li>
+  <div class="mapcard">
+    <svg id="napoli" viewBox="0 0 360 232" role="img" aria-label="Mappa semplificata di Napoli: dall'università di San Giovanni a Teduccio alla metro, poi alla Galleria Borbonica e al Cimitero delle Fontanelle">
+      <defs>
+        <pattern id="mSea" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#9fd0e3"/><path d="M0 5q3.5-3 7 0t7 0" stroke="#86c0d6" stroke-width="1" fill="none"/></pattern>
+      </defs>
+      <rect width="360" height="232" fill="#efe9dc"/>
+      <!-- colline: Capodimonte a nord, Vomero a ovest -->
+      <path d="M88 0h92q4 26-18 40q-30 14-58 2q-20-10-16-42z" fill="#cfe0b4"/>
+      <path d="M0 70q40-14 70 10q22 22 6 60q-12 24-46 26q-20 0-30-6z" fill="#d9e5c4"/>
+      <!-- isolati del centro e quartieri -->
+      <g fill="#e3dac8">
+        <path d="M128 78h76l6 40l-30 22h-52z"/><path d="M212 70l70 18l40 22v18l-70-6l-40-14z"/>
+        <path d="M80 140l40-6l6 30l-40 10z"/>
+      </g>
+      <!-- strade principali -->
+      <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M125 135L118 76L104 60"/><path d="M128 98H206"/><path d="M208 88L150 150"/>
+        <path d="M208 88L262 104L330 124"/><path d="M150 152L200 132L240 146L300 170L360 182"/>
+        <path d="M60 182Q90 178 120 176"/>
+      </g>
+      <!-- mare e costa -->
+      <path d="M0 200L24 194L62 182L104 184L112 190L117 204L128 206L132 190L130 176L150 160L175 145L192 135L240 146L278 160L329 176L360 184V232H0Z" fill="url(#mSea)"/>
+      <path d="M0 200L24 194L62 182L104 184L112 190L117 204L128 206L132 190L130 176L150 160L175 145L192 135L240 146L278 160L329 176L360 184" stroke="#6faac0" stroke-width="1.5" fill="none"/>
+      <rect x="116" y="200" width="10" height="7" rx="1.5" fill="#c9b89a" stroke="#8a7a5e"/>
+      <!-- nomi -->
+      <g font-family="DM Mono,monospace" font-size="8.5" fill="#6b7a84" letter-spacing=".6">
+        <text x="140" y="24">CAPODIMONTE</text><text x="8" y="112">VOMERO</text>
+        <text x="146" y="112">CENTRO STORICO</text><text x="214" y="78">GARIBALDI</text>
+        <text x="54" y="222" font-size="9.5" fill="#4f8fa8">GOLFO DI NAPOLI</text>
+        <text x="300" y="200" fill="#4f8fa8">→ VESUVIO</text>
+      </g>
+      <!-- percorso: si disegna a tappe -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="seg" data-ms="900" d="M323 163L326 146L329 126" stroke="#16233a" stroke-width="2.6" stroke-dasharray="1 5"/>
+        <path class="seg" data-ms="2200" d="M329 124L259 102L208 86L163 116L139 142" stroke="#d9452f" stroke-width="5"/>
+        <path class="seg" data-ms="700" d="M139 142L130 152L122 160" stroke="#16233a" stroke-width="2.6" stroke-dasharray="1 5"/>
+        <path class="seg" data-ms="1900" d="M122 160L125 133L115 75L98 61" stroke="#2d8f95" stroke-width="5"/>
+      </g>
+      <g font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="10.5" fill="#16233a" stroke="#efe9dc" stroke-width="3" paint-order="stroke">
+        <g class="pin" data-at="0"><circle cx="323" cy="163" r="6" fill="#16233a"/><path d="M319.5 163h7M323 159.5v7" stroke="#fff" stroke-width="1.6"/><text x="352" y="152" text-anchor="end">Università</text></g>
+        <g class="pin" data-at="1"><circle cx="329" cy="124" r="7.5" fill="#d9452f" stroke="#fff" stroke-width="2"/><text x="329" y="127.5" text-anchor="middle" fill="#fff" stroke="none" font-size="9">M</text><text x="346" y="114" text-anchor="end">Metro</text></g>
+        <g class="pin" data-at="3"><circle cx="122" cy="160" r="10" fill="#d9452f" stroke="#fff" stroke-width="2.5"/><text x="122" y="164" text-anchor="middle" fill="#fff" stroke="none" font-size="11">1</text><text x="78" y="160" text-anchor="end"><tspan x="108" dy="0">Galleria</tspan><tspan x="108" dy="12">Borbonica</tspan></text></g>
+        <g class="pin" data-at="4"><circle cx="98" cy="61" r="10" fill="#2d8f95" stroke="#fff" stroke-width="2.5"/><text x="98" y="65" text-anchor="middle" fill="#fff" stroke="none" font-size="11">2</text><text x="12" y="44"><tspan x="12">Cimitero delle</tspan><tspan x="12" dy="12">Fontanelle</tspan></text></g>
+      </g>
+      <g id="duo" style="opacity:0"></g>
+    </svg>
+    <div class="mapcap"><span id="mapStep">Si parte dall'università.</span><button id="mapAgain" type="button">Rivedi il percorso</button></div>
+  </div>
+  <div class="prize fade" id="prize">
+    <span class="mono" style="color:var(--tomato)">Il premio</span>
+    <b class="big">Per questo traguardo hai vinto una giornata di non esaurimento con Manu.</b>
+    <p>Domenica 3 gennaio, a Napoli, in due posti sottoterra o quasi.</p>
+  </div>
+  <ol class="fade" id="stops">
+    <li><i>1</i><b>Galleria Borbonica</b>La mattina, sottoterra.</li>
+    <li class="soft"><i>·</i><b>Pranzo</b>A metà giornata, senza fretta.</li>
+    <li><i style="background:var(--glass)">2</i><b>Cimitero delle Fontanelle</b>Il pomeriggio, alla Sanità.</li>
   </ol>
-  <div class="ticket"><span class="mono">Ingresso</span><b>Galleria Borbonica</b><small>Napoli · domenica 3 gennaio · orario a sorpresa</small></div>
-  <div class="ticket t2"><span class="mono">Ingresso</span><b>Cimitero delle Fontanelle</b><small>Napoli · domenica 3 gennaio · orario a sorpresa</small></div>
-  <p class="closing">Congratulazioni per la laurea. Il resto lo scopri domenica: porta scarpe comode, si cammina parecchio e si scende ancora di più.</p>
+  <p class="closing fade" id="closing">Il resto lo scopri domenica: porta scarpe comode, si cammina parecchio e si scende ancora di più.</p>
   <button class="replay" id="replayBtn">Rigioca dall'inizio</button>
 </div>
 </section>
+
 
 </div>
 
@@ -439,12 +495,12 @@ var LEVELS=[
   "objects": {
    "1,1": "colonna",
    "0,2": "cestino",
-   "0,4": "scatola",
+   "0,4": "alloro",
    "2,2": "ciminiera",
    "4,3": "albero",
    "2,0": "lampione",
    "3,1": "siepe",
-   "5,1": "siepe",
+   "5,1": "scale",
    "3,4": "tavolo"
   },
   "features": {
@@ -586,18 +642,19 @@ var LEVELS=[
   "objNames": {
    "colonna": "un pilastro",
    "cestino": "un cestino",
-   "scatola": "la scatola con il gattino",
+   "alloro": "la corona d'alloro",
    "ciminiera": "la ciminiera della Cirio",
    "albero": "un'aiuola con un albero",
    "lampione": "un lampione",
    "siepe": "una siepe",
+   "scale": "la scala per il parcheggio",
    "tavolo": "il tavolo blu"
   },
-  "extra": "<rect x=\"202\" y=\"22\" width=\"176\" height=\"13\" fill=\"#2b3f9a\"/><text x=\"290\" y=\"31.5\" text-anchor=\"middle\" font-family=\"DM Mono,monospace\" font-size=\"8.2\" fill=\"#fff\" letter-spacing=\".6\">ALLA FONTE DELLE SCIENZE</text><path d=\"M22 22H198\" stroke=\"#4b5257\" stroke-width=\"7\"/>",
-  "keyText": "Sulla pedana di legno, davanti all'edificio blu, c'è una scatola di cartone. Dentro c'è un gattino.",
-  "question": "Chi è sulla pedana con il gattino?",
+  "extra": "<path d=\"M22 22H198\" stroke=\"#4b5257\" stroke-width=\"7\"/>",
+  "keyText": "Sulla pedana di legno qualcuno ha lasciato una corona d'alloro. Per ora è in prestito.",
+  "question": "Chi è sulla pedana con la corona d'alloro?",
   "answer": "Sulla pedana c'è solo {x}.",
-  "intro": "Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati e la pedana davanti all'edificio blu. Sei persone da rimettere al loro posto.",
+  "intro": "Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati, la pedana di legno e la scala che scende al parcheggio. Sei persone da rimettere al loro posto.",
   "rulesExtra": [
    "Al coperto c'è solo l'ingresso, sotto il portale. Il resto è all'aperto."
   ]
@@ -651,7 +708,7 @@ var LEVELS=[
     "n": "ascensori",
     "in": true,
     "at": "davanti agli ascensori",
-    "s": "acciaio",
+    "s": "ascensore",
     "lab": [
      4,
      3
@@ -885,6 +942,7 @@ var LEVELS=[
     "d": "M315 268V372"
    }
   ],
+  "decor": "<rect x=\"206\" y=\"368\" width=\"108\" height=\"8\" rx=\"1.5\" fill=\"#d7eef6\" stroke=\"#8fa3ad\"/><path d=\"M214 375l5-6M222 375l5-6M280 375l5-6\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M206 268V362\" stroke=\"#c3c8cd\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
   "keyArt": "caffe",
   "keyCell": "1,5",
   "keyText": "Sul tavolino della sala verde c'è un caffè del distributore, ancora caldo.",
@@ -914,7 +972,7 @@ var LEVELS=[
     "n": "balconcino rosso",
     "in": false,
     "at": "sul balconcino rosso",
-    "s": "scuro",
+    "s": "rosso",
     "lab": [
      0,
      0
@@ -945,7 +1003,7 @@ var LEVELS=[
     "n": "ascensore",
     "in": true,
     "at": "in ascensore",
-    "s": "acciaio",
+    "s": "ascensore",
     "lab": [
      3,
      1
@@ -955,7 +1013,7 @@ var LEVELS=[
     "n": "balconcino giallo",
     "in": false,
     "at": "sul balconcino giallo",
-    "s": "scuro",
+    "s": "piastrelle",
     "lab": [
      3,
      6
@@ -1236,6 +1294,7 @@ var LEVELS=[
     "d": "M23 380V497H317"
    }
   ],
+  "decor": "<rect x=\"84\" y=\"208\" width=\"8\" height=\"104\" rx=\"1.5\" fill=\"#d7eef6\" stroke=\"#8fa3ad\"/><path d=\"M85 222l6-6M85 232l6-6M85 280l6-6\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M135 208V312\" stroke=\"#7cc242\" stroke-width=\"4\"/>",
   "keyArt": "pizza",
   "keyCell": "3,7",
   "keyText": "Sul tavolino del balconcino giallo c'è un cartone di pizza aperto.",
@@ -1275,26 +1334,28 @@ var RULES=["Una sola persona per riga e una sola per colonna.","Nessuno può sta
 var M=20,Z=60;
 function X(c){return M+c*Z}function Y(r){return M+r*Z}
 var DEFS='<defs>'+
- '<pattern id="pPiazza" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#e7dcc6"/><path d="M-10 130L130 -10M-70 70L70 -70M50 190L190 50" stroke="#bdb6a8" stroke-width="14"/><path d="M0 0H120M0 10H120M0 20H120M0 30H120M0 40H120M0 50H120M0 60H120M0 70H120M0 80H120M0 90H120M0 100H120M0 110H120" stroke="#d3c5aa" stroke-width="1"/></pattern>'+
- '<pattern id="pPortico" width="30" height="15" patternUnits="userSpaceOnUse"><rect width="30" height="15" fill="#9aa0a3"/><path d="M0 0H30M15 0V15" stroke="#878d91" stroke-width="1"/></pattern>'+
- '<pattern id="pLegno" width="60" height="8" patternUnits="userSpaceOnUse"><rect width="60" height="8" fill="#8d7d6a"/><path d="M0 8H60M22 0V8" stroke="#73644f" stroke-width="1.2"/></pattern>'+
- '<pattern id="pGriglia" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#a9b0b5"/><path d="M0 0H8M0 0V8" stroke="#7f878d" stroke-width="1.4"/></pattern>'+
- '<pattern id="pPrato" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#79b05a"/><path d="M2 4l1-2M8 10l1-2" stroke="#679c4a" stroke-width="1"/></pattern>'+
- '<pattern id="pBeige" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e9dfcc"/><path d="M0 0H30M0 0V30" stroke="#d6c9b1" stroke-width="1"/></pattern>'+
+ '<pattern id="pPiazza" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#d8d2c6"/><path d="M-10 130L130 -10M-70 70L70 -70M50 190L190 50" stroke="#a9a69f" stroke-width="14"/><path d="M0 0H120M0 10H120M0 20H120M0 30H120M0 40H120M0 50H120M0 60H120M0 70H120M0 80H120M0 90H120M0 100H120M0 110H120" stroke="#c4bdae" stroke-width="1"/></pattern>'+
+ '<pattern id="pPortico" width="30" height="15" patternUnits="userSpaceOnUse"><rect width="30" height="15" fill="#8e8a84"/><path d="M0 0H30M15 0V15" stroke="#77736d" stroke-width="1"/></pattern>'+
+ '<pattern id="pLegno" width="60" height="8" patternUnits="userSpaceOnUse"><rect width="60" height="8" fill="#b4875a"/><path d="M0 8H60M22 0V8" stroke="#8e6640" stroke-width="1.2"/></pattern>'+
+ '<pattern id="pGriglia" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b3bbc2"/><path d="M0 0H8M0 0V8" stroke="#7a848c" stroke-width="1.4"/></pattern>'+
+ '<pattern id="pPrato" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#6caf4b"/><path d="M2 4l1-2M8 10l1-2" stroke="#559a3a" stroke-width="1"/></pattern>'+
+ '<pattern id="pBeige" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#ece3cf"/><path d="M0 0H30M0 0V30" stroke="#d8cab0" stroke-width="1"/></pattern>'+
  '<pattern id="pCorr" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#e3dccd"/><path d="M0 0H40M20 0V10M0 10H40M10 10V20M30 10V20" stroke="#cfc6b3" stroke-width="1"/></pattern>'+
- '<pattern id="pScuro" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#5d6268"/><path d="M0 0H30M0 0V30" stroke="#4d5257" stroke-width="1"/></pattern>'+
- '<pattern id="pAcciaio" width="6" height="60" patternUnits="userSpaceOnUse"><rect width="6" height="60" fill="#c3c8cd"/><path d="M3 0V60" stroke="#b1b7bd" stroke-width="1"/></pattern>'+
- '<pattern id="pBagno" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e4dccb"/><path d="M0 0H20M0 0V20" stroke="#cbbfa7" stroke-width="1"/></pattern>'+
- '<pattern id="pVerde" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#3f4a46"/><path d="M0 0H30M0 0V30" stroke="#333c39" stroke-width="1"/></pattern>'+
+ '<pattern id="pScuro" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#7a5f58"/><path d="M0 0H30M0 0V30" stroke="#67504a" stroke-width="1"/></pattern>'+
+ '<pattern id="pAsc" width="20" height="60" patternUnits="userSpaceOnUse"><rect width="20" height="60" fill="#3d4247"/><path d="M10 0V60" stroke="#30353a" stroke-width="1.2"/><path d="M0 30H20" stroke="#4a5056" stroke-width="1"/></pattern>'+
+ '<pattern id="pBagno" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e8dfcc"/><path d="M0 0H20M0 0V20" stroke="#cdbf9f" stroke-width="1"/></pattern>'+
+ '<pattern id="pVerde" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#3f6a52"/><path d="M0 0H30M0 0V30" stroke="#345a45" stroke-width="1"/></pattern><pattern id="pPiastr" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#cfd0cb"/><path d="M0 0H20M0 0V20" stroke="#b5b6b0" stroke-width="1"/></pattern>'+
  '<pattern id="pTetto" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b8bcbd"/><circle cx="3" cy="3" r=".9" fill="#a2a7a9"/><circle cx="8" cy="7" r=".9" fill="#a2a7a9"/></pattern>'+
  '</defs>';
-var FILL={piazza:"url(#pPiazza)",portico:"url(#pPortico)",legno:"url(#pLegno)",griglia:"url(#pGriglia)",prato:"url(#pPrato)",aula:"url(#pBeige)",corridoio:"url(#pCorr)",scuro:"url(#pScuro)",acciaio:"url(#pAcciaio)",bagno:"url(#pBagno)",verde:"url(#pVerde)",tetto:"url(#pTetto)"};
+var UID=0,FILL0={piazza:"url(#pPiazza)",portico:"url(#pPortico)",legno:"url(#pLegno)",griglia:"url(#pGriglia)",prato:"url(#pPrato)",aula:"url(#pBeige)",corridoio:"url(#pCorr)",scuro:"url(#pScuro)",ascensore:"url(#pAsc)",rosso:"url(#pScuro)",piastrelle:"url(#pPiastr)",bagno:"url(#pBagno)",verde:"url(#pVerde)",tetto:"url(#pTetto)"};
+function fills(u){var o={};Object.keys(FILL0).forEach(function(k){o[k]=FILL0[k].replace(")",u+")")});return o}
 var WALLTINT={verde:"#2fa560",rosso:"#c0392b",giallo:"#f2c230"};
 function g(x,y){return 'transform="translate('+x+' '+y+')"'}
 var OBJ={
  colonna:'<circle cx="32" cy="33" r="15" fill="#000" opacity=".2"/><circle cx="30" cy="30" r="15" fill="#c9ced2" stroke="#7d868d" stroke-width="2.5"/><path d="M22 24a10 10 0 0 1 10-5" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>',
  cestino:'<circle cx="30" cy="30" r="13" fill="#d7dadd" stroke="#6f777d" stroke-width="2.5"/><circle cx="30" cy="30" r="7" fill="#9aa1a6"/>',
- scatola:'<rect x="11" y="13" width="38" height="34" rx="2" fill="#c9a272" stroke="#8a6a42" stroke-width="2"/><rect x="15" y="17" width="30" height="26" fill="#6b5440"/><path d="M21 40l3-14 5 6h2l5-6 3 14z" fill="#8a7a66"/><circle cx="27" cy="34" r="1.6" fill="#d8e48a"/><circle cx="33" cy="34" r="1.6" fill="#d8e48a"/>',
+ alloro:'<circle cx="31" cy="32" r="16" fill="#000" opacity=".15"/><g fill="#3f8a3a" stroke="#2c6a2a" stroke-width=".8"><ellipse cx="30" cy="15" rx="3" ry="6" transform="rotate(80 30 15)"/><ellipse cx="20" cy="18" rx="3" ry="6" transform="rotate(45 20 18)"/><ellipse cx="15" cy="27" rx="3" ry="6" transform="rotate(10 15 27)"/><ellipse cx="17" cy="37" rx="3" ry="6" transform="rotate(-30 17 37)"/><ellipse cx="25" cy="44" rx="3" ry="6" transform="rotate(-65 25 44)"/><ellipse cx="40" cy="18" rx="3" ry="6" transform="rotate(-45 40 18)"/><ellipse cx="45" cy="27" rx="3" ry="6" transform="rotate(-10 45 27)"/><ellipse cx="43" cy="37" rx="3" ry="6" transform="rotate(30 43 37)"/><ellipse cx="35" cy="44" rx="3" ry="6" transform="rotate(65 35 44)"/></g><path d="M24 47l6 8l6-8" fill="#d9452f"/><circle cx="30" cy="47" r="3" fill="#d9452f"/>',
+ scale:'<rect x="1" y="1" width="58" height="58" fill="#8d9296"/><g fill="#c9c4b8" stroke="#6f757a" stroke-width="1"><rect x="4" y="4" width="52" height="8"/><rect x="4" y="13" width="52" height="8" fill="#b8b2a5"/><rect x="4" y="22" width="52" height="8" fill="#a7a194"/><rect x="4" y="31" width="52" height="8" fill="#968f82"/><rect x="4" y="40" width="52" height="8" fill="#857e72"/><rect x="4" y="49" width="52" height="8" fill="#736c61"/></g><path d="M3 4V57M57 4V57" stroke="#3a3f45" stroke-width="2.5"/><rect x="38" y="38" width="16" height="16" rx="3" fill="#2f6bb3" stroke="#fff" stroke-width="1.5"/><text x="46" y="50.5" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="12" fill="#fff">P</text>',
  ciminiera:'<circle cx="33" cy="34" r="23" fill="#000" opacity=".2"/><circle cx="30" cy="30" r="23" fill="#a8553e" stroke="#6e3326" stroke-width="2.5"/><circle cx="30" cy="30" r="17" fill="none" stroke="#c9775c" stroke-width="3" stroke-dasharray="6 3"/><circle cx="30" cy="30" r="10" fill="#2e1a14"/>',
  albero:'<circle cx="30" cy="30" r="21" fill="#e9e4da" stroke="#c9c2b4" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="#79b05a"/><circle cx="33" cy="33" r="13" fill="#000" opacity=".15"/><circle cx="30" cy="30" r="12" fill="#5a9447"/><circle cx="26" cy="26" r="6" fill="#74ad5c"/>',
  lampione:'<circle cx="30" cy="30" r="5" fill="#3a3f45"/><circle cx="30" cy="30" r="15" fill="#ffe9a8" opacity=".35"/><circle cx="30" cy="30" r="8" fill="#f5f2e8" stroke="#3a3f45" stroke-width="2"/>',
@@ -1320,7 +1381,7 @@ var FEAT={
 };
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
 function boardSVG(L,opt){
-  opt=opt||{};var n=L.N,W=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+W+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS+'<rect width="'+W+'" height="'+W+'" fill="#e8eeef"/>';
+  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+W+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+W+'" fill="#e8eeef"/>';
   for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+FILL[L.roomInfo[Core.roomAt(L,r,c)].s]+'"/>';
   // fasce grigie della piazza (lastre più scure in diagonale, come nelle foto)
   if(L.stripes)L.stripes.forEach(function(s){h+='<path d="'+s+'" stroke="#a9a59c" stroke-width="7" opacity=".55" fill="none"/>'});
@@ -1337,6 +1398,7 @@ function boardSVG(L,opt){
   h+='<rect x="'+M+'" y="'+M+'" width="'+n*Z+'" height="'+n*Z+'" fill="none" stroke="#16233a" stroke-width="4"/>';
   // pareti colorate dei balconcini e della sala verde, finestre a nastro, scritte
   (L.walls||[]).forEach(function(wl){h+='<path d="'+wl.d+'" stroke="'+wl.c+'" stroke-width="'+(wl.w||6)+'" fill="none"/>'});
+  if(L.decor)h+=L.decor;
   (L.windows||[]).forEach(function(d){h+='<path d="'+d+'" stroke="#16233a" stroke-width="7"/><path d="'+d+'" stroke="#9bd6f0" stroke-width="3.5"/>'});
   var top="";if(L.extra)top+=L.extra;
   // nomi delle stanze, sopra le persone
@@ -1354,26 +1416,27 @@ function boardSVG(L,opt){
 
 
 /* ---------- ritratti, disegnati dalle foto (stile piatto) ----------
-   hair: short | tousled | long | wavy | back | mid    glasses: amber | black | cat
-   face: mustache | goatee | stubble                 extra: hoops | stud | chain | necklace */
+   hair: short | tousled | long | wavy | curly | back | mid    glasses: amber | black | cat
+   face: mustache | goatee | stubble | light                extra: hoops | stud | chain | necklace */
 var LOOK={
- martina:{skin:"#f3d3ba",hair:"#e1bf78",style:"long",glasses:"black",shirt:"#efe8d6"},
+ martina:{skin:"#f3d3ba",hair:"#e1bf78",style:"long",shirt:"#efe8d6"},
  manu:{skin:"#f0cfb4",hair:"#7a4529",style:"wavy",extra:"hoops",shirt:"#a9b39a"},
  andrea:{skin:"#eac3a3",hair:"#2a1f1a",style:"side",w:8.8,glasses:"amber",face:"mustache",shirt:"#1e2226"},
  gigione:{skin:"#efc8a6",hair:"#3a2a20",style:"short",w:11,glasses:"amber",face:"mustache",extra:"chain",shirt:"#2a3140",grin:true},
- carmine:{skin:"#e8c2a2",hair:"#231914",style:"tousled",face:"goatee",shirt:"#3a2b25"},
+ carmine:{skin:"#e8c2a2",hair:"#231914",style:"tousled",face:"light",shirt:"#3a2b25"},
  matteo:{skin:"#e2b796",hair:"#1b1512",style:"short",face:"mustache",extra:"stud",shirt:"#1b1c20",grin:true},
- camilla:{skin:"#f0d0b6",hair:"#151214",style:"back",extra:"hoops",shirt:"#1d1d22"},
- serena:{skin:"#ecc7a8",hair:"#2b1d18",style:"back",glasses:"cat",shirt:"#8d9196",grin:true},
+ camilla:{skin:"#f0d0b6",hair:"#151214",style:"long",extra:"hoops",shirt:"#1d1d22"},
+ serena:{skin:"#ecc7a8",hair:"#3a2419",style:"curly",glasses:"cat",shirt:"#8d9196",grin:true},
  angelo:{skin:"#e6bd99",hair:"#221815",style:"short",face:"stubble",shirt:"#c9a77c"},
  cristina:{skin:"#eecbb0",hair:"#6b4a33",style:"mid",extra:"necklace",shirt:"#1d1d22"},
  conny:{skin:"#f0d2bb",hair:"#2d221d",style:"long",shirt:"#f4f4f2"}
 };
 function avatar(p,cx,cy,r,ring){
-  var L=LOOK[p.k]||{skin:"#eecbb0",hair:"#333",style:"short",shirt:"#555"},s=r/24,id="av"+p.k+Math.round(cx)+"_"+Math.round(cy);
+  var L=LOOK[p.k]||{skin:"#eecbb0",hair:"#333",style:"short",shirt:"#555"},s=r/24,id="av"+p.k+"_"+(++UID);
   var h='<g transform="translate('+cx+' '+cy+') scale('+s+')"><clipPath id="'+id+'"><circle r="24"/></clipPath><circle r="24" fill="'+p.c+'"/><g clip-path="url(#'+id+')">';
   var long=L.style==="long"||L.style==="wavy"||L.style==="mid";
   if(long)h+=L.style==="wavy"?'<path d="M-13 -6q-5 14 -2 28h30q3-14-2-28z" fill="'+L.hair+'"/><path d="M-15 6q-3 5 0 10M15 6q3 5 0 10" stroke="'+L.hair+'" stroke-width="4" fill="none"/>':'<path d="M-12 -6q-3 '+(L.style==="mid"?18:24)+' -1 '+(L.style==="mid"?22:30)+'h26q2-6 -1-'+(L.style==="mid"?22:30)+'z" fill="'+L.hair+'"/>';
+  if(L.style==="curly"){var cu="";[[-13,-8,5],[-15,0,5.5],[-15,9,5.5],[-13,18,5.5],[13,-8,5],[15,0,5.5],[15,9,5.5],[13,18,5.5],[-8,22,5],[8,22,5],[0,23,5]].forEach(function(q){cu+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'"/>'});h+='<g fill="'+L.hair+'">'+cu+'</g>'}
   if(L.style==="back")h+='<circle cx="0" cy="-12" r="7" fill="'+L.hair+'"/>';
   h+='<path d="M-19 30q0-15 19-15t19 15z" fill="'+L.shirt+'"/><rect x="-4" y="5" width="8" height="10" fill="'+L.skin+'"/><path d="M-4 13q4 3 8 0" stroke="#000" stroke-opacity=".15" fill="none"/>';
   if(L.extra==="chain")h+='<path d="M-5 16q5 5 10 0" stroke="#d8dde2" stroke-width="1.6" fill="none"/>';
@@ -1385,8 +1448,10 @@ function avatar(p,cx,cy,r,ring){
   if(L.style==="tousled")h+='<path d="M-11 -3q-2-12 11-12.5t11 10q-3-2 -5-1l-2-4l-3 4l-3-5l-3 5l-3-3z" fill="'+L.hair+'"/>';
   if(L.style==="long"||L.style==="mid")h+='<path d="M-10.5 -2q-1-12 10.5-12.5t10.5 12.5q-3-8 -9-9q-4 4 -12 9z" fill="'+L.hair+'"/>';
   if(L.style==="wavy")h+='<path d="M-11 0q-2-13 11-14t11 13q-5-9 -12-9q-4 3 -10 10z" fill="'+L.hair+'"/>';
+  if(L.style==="curly")h+='<g fill="'+L.hair+'"><circle cx="-8" cy="-11" r="5"/><circle cx="0" cy="-14" r="5.5"/><circle cx="8" cy="-11" r="5"/><circle cx="-11" cy="-4" r="3.6"/><circle cx="11" cy="-4" r="3.6"/><circle cx="-4" cy="-9" r="3.4"/></g>';
   if(L.style==="back")h+='<path d="M-10 -3q-1-11 10-11.5t10 11.5q-2-7 -10-7.5t-10 7.5z" fill="'+L.hair+'"/>';
   // viso
+  if(L.face==="light")h+='<path d="M-7 5q1 6.5 7 7t7-7q-3 2.5 -7 2.5t-7-2.5z" fill="'+L.hair+'" opacity=".18"/>';
   if(L.face==="stubble"||L.face==="goatee")h+='<path d="M-8 3q1 9 8 9.5t8-9.5q-3 4 -8 4t-8-4z" fill="'+L.hair+'" opacity="'+(L.face==="goatee"?.55:.35)+'"/>';
   if(L.face==="goatee")h+='<path d="M-2.5 7.5h5l-1 3.5h-3z" fill="'+L.hair+'" opacity=".8"/>';
   h+='<circle cx="-3.6" cy="-1.5" r="1.15" fill="#1d1714"/><circle cx="3.6" cy="-1.5" r="1.15" fill="#1d1714"/>';
@@ -1495,12 +1560,38 @@ function openRules(){
   $("#modal").hidden=false;
 }
 
-/* ---------- rivelazione (finale invariato) ---------- */
-function toReveal(){
-  show("reveal");$("#reveal").scrollTop=0;
-  var c=$("#confetti");c.innerHTML="";var cols=["#d9452f","#f4a93d","#2d8f95","#fbfcfc","#2f9e76"];
-  for(var n=0;n<26;n++){var d=document.createElement("i");d.style.left=(Math.random()*100)+"%";d.style.background=cols[n%cols.length];d.style.animationDuration=(3+Math.random()*3.5)+"s";d.style.animationDelay=(Math.random()*1.6)+"s";c.appendChild(d)}
+/* ---------- finale: il percorso si disegna sulla mappa ---------- */
+var tour=null;
+function who(k){for(var i=0;i<LEVELS.length;i++)for(var j=0;j<LEVELS[i].people.length;j++)if(LEVELS[i].people[j].k===k)return LEVELS[i].people[j]}
+var STEPS=["Si parte dall'università.","A piedi fino alla metro.","In metro verso il centro.","Prima tappa: Galleria Borbonica.","Poi su, fino alle Fontanelle."];
+function drawTour(instant){
+  var svg=$("#napoli");if(!svg)return;if(tour)cancelAnimationFrame(tour);
+  var segs=[].slice.call(svg.querySelectorAll(".seg")),pins=[].slice.call(svg.querySelectorAll(".pin")),duo=$("#duo");
+  var reduce=instant||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if(!duo.firstChild)duo.innerHTML='<g transform="translate(-8 -12)">'+avatar(who("manu"),0,0,10)+'</g><g transform="translate(8 -12)">'+avatar(who("martina"),0,0,10)+'</g>';
+  var lens=segs.map(function(p){return p.getTotalLength()});
+  function park(){var e=segs[segs.length-1].getPointAtLength(lens[lens.length-1]);duo.setAttribute("transform","translate("+(e.x+24)+" "+(e.y+14)+")");duo.style.opacity=1}
+  function pin(k,on){pins.forEach(function(g){if(+g.getAttribute("data-at")===k)g.classList.toggle("on",on)})}
+  function cap(k){$("#mapStep").textContent=STEPS[k]}
+  function fades(on){["#prize","#stops","#closing"].forEach(function(q,n){var e=$(q);if(!on){e.classList.remove("on");return}setTimeout(function(){e.classList.add("on")},reduce?0:n*350)})}
+  fades(false);pins.forEach(function(g){g.classList.remove("on")});
+  // le linee a puntini non si possono "srotolare" col dashoffset: le scopro con una seconda copia piena come maschera
+  segs.forEach(function(p,i){var dash=p.getAttribute("stroke-dasharray");if(dash&&!p._mask){var id="mk"+i,m=document.createElementNS("http://www.w3.org/2000/svg","mask");m.id=id;m.setAttribute("maskUnits","userSpaceOnUse");m.setAttribute("x","0");m.setAttribute("y","0");m.setAttribute("width","360");m.setAttribute("height","232");var c=p.cloneNode();c.removeAttribute("class");c.removeAttribute("stroke-dasharray");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","8");m.appendChild(c);svg.querySelector("defs").appendChild(m);p.setAttribute("mask","url(#"+id+")");p._mask=c}});
+  function prog(i,f){var p=segs[i],L=lens[i],t=p._mask||p;t.style.strokeDasharray=L+" "+(L+2);t.style.strokeDashoffset=L*(1-f)}
+  if(reduce){segs.forEach(function(p,i){prog(i,1)});[0,1,3,4].forEach(function(k){pin(k,true)});cap(4);park();fades(true);return}
+  segs.forEach(function(p,i){prog(i,0)});duo.style.opacity=0;cap(0);
+  var plan=[],t=700;segs.forEach(function(p,i){var ms=+p.getAttribute("data-ms");plan.push({i:i,a:t,b:t+ms});t+=ms+(i===2?700:250)});
+  var start=null;setTimeout(function(){pin(0,true)},150);
+  function frame(now){if(start===null)start=now;var el=now-start,done=true;
+    plan.forEach(function(s){var f=Math.max(0,Math.min(1,(el-s.a)/(s.b-s.a)));prog(s.i,f);if(f<1)done=false;
+      if(f>0&&f<1||f>=1&&s.i===segs.length-1){var pt=segs[s.i].getPointAtLength(lens[s.i]*f);duo.setAttribute("transform","translate("+pt.x.toFixed(1)+" "+pt.y.toFixed(1)+")");duo.style.opacity=1}
+      if(f>0&&!s.cap){s.cap=1;if(s.i<2)cap(s.i+1)}
+      if(f>=1&&!s.pin){s.pin=1;if(s.i===0)pin(1,true);if(s.i===2){pin(3,true);cap(3)}if(s.i===3){pin(4,true);cap(4)}}});
+    if(!done)tour=requestAnimationFrame(frame);else{tour=null;park();fades(true)}}
+  tour=requestAnimationFrame(frame);
 }
+function toReveal(){show("reveal");$("#reveal").scrollTop=0;drawTour(false)}
+$("#mapAgain").addEventListener("click",function(){drawTour(false)});
 
 /* ---------- avvio ---------- */
 function toPlay(){
