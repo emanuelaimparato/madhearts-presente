@@ -389,7 +389,7 @@ function boardSVG(L,opt){
 
 
 /* ---------- ritratti, disegnati dalle foto (stile piatto) ----------
-   hair: short | tousled | long | wavy | curly | back | mid    glasses: amber | black | cat
+   hair: short | tousled | long | wavy | curly | bob | back | mid    glasses: amber | black | cat
    face: mustache | goatee | stubble | light                extra: hoops | stud | chain | necklace */
 var LOOK={
  martina:{skin:"#f3d3ba",hair:"#e1bf78",style:"long",shirt:"#efe8d6"},
@@ -398,7 +398,7 @@ var LOOK={
  gigione:{skin:"#efc8a6",hair:"#3a2a20",style:"short",w:11,glasses:"amber",face:"mustache",extra:"chain",shirt:"#2a3140",grin:true},
  carmine:{skin:"#e8c2a2",hair:"#231914",style:"tousled",face:"light",shirt:"#3a2b25"},
  matteo:{skin:"#e2b796",hair:"#1b1512",style:"short",face:"mustache",extra:"stud",shirt:"#1b1c20",grin:true},
- camilla:{skin:"#f0d0b6",hair:"#151214",style:"long",extra:"hoops",shirt:"#1d1d22"},
+ camilla:{skin:"#f0d0b6",hair:"#151214",style:"bob",extra:"hoops",shirt:"#1d1d22"},
  serena:{skin:"#ecc7a8",hair:"#3a2419",style:"curly",glasses:"cat",shirt:"#8d9196",grin:true},
  angelo:{skin:"#e6bd99",hair:"#221815",style:"short",face:"stubble",shirt:"#c9a77c"},
  cristina:{skin:"#eecbb0",hair:"#6b4a33",style:"mid",extra:"necklace",shirt:"#1d1d22"},
@@ -410,6 +410,7 @@ function avatar(p,cx,cy,r,ring){
   var long=L.style==="long"||L.style==="wavy"||L.style==="mid";
   if(long)h+=L.style==="wavy"?'<path d="M-13 -6q-5 14 -2 28h30q3-14-2-28z" fill="'+L.hair+'"/><path d="M-15 6q-3 5 0 10M15 6q3 5 0 10" stroke="'+L.hair+'" stroke-width="4" fill="none"/>':'<path d="M-12 -6q-3 '+(L.style==="mid"?18:24)+' -1 '+(L.style==="mid"?22:30)+'h26q2-6 -1-'+(L.style==="mid"?22:30)+'z" fill="'+L.hair+'"/>';
   if(L.style==="curly"){var cu="";[[-13,-8,5],[-15,0,5.5],[-15,9,5.5],[-13,18,5.5],[13,-8,5],[15,0,5.5],[15,9,5.5],[13,18,5.5],[-8,22,5],[8,22,5],[0,23,5]].forEach(function(q){cu+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'"/>'});h+='<g fill="'+L.hair+'">'+cu+'</g>'}
+  if(L.style==="bob")h+='<path d="M-13.5 -4q-1 9 -.5 15h28q.5-6 -.5-15z" fill="'+L.hair+'"/>';
   if(L.style==="back")h+='<circle cx="0" cy="-12" r="7" fill="'+L.hair+'"/>';
   h+='<path d="M-19 30q0-15 19-15t19 15z" fill="'+L.shirt+'"/><rect x="-4" y="5" width="8" height="10" fill="'+L.skin+'"/><path d="M-4 13q4 3 8 0" stroke="#000" stroke-opacity=".15" fill="none"/>';
   if(L.extra==="chain")h+='<path d="M-5 16q5 5 10 0" stroke="#d8dde2" stroke-width="1.6" fill="none"/>';
@@ -419,6 +420,7 @@ function avatar(p,cx,cy,r,ring){
   if(L.style==="short")h+='<path d="M-10 -5q-1-10 10-10.5t10 10.5q-4-5 -10-5t-10 5z" fill="'+L.hair+'"/>';
   if(L.style==="side")h+='<path d="M-9.5 -4q-1-11 9.5-11.5t10 9q-6-4 -13-1q-3 1 -6.5 3.5z" fill="'+L.hair+'"/>';
   if(L.style==="tousled")h+='<path d="M-11 -3q-2-12 11-12.5t11 10q-3-2 -5-1l-2-4l-3 4l-3-5l-3 5l-3-3z" fill="'+L.hair+'"/>';
+  if(L.style==="bob")h+='<path d="M-11.5 2q-2-16 11.5-16.5t11.5 16.5q-2-9 -8-10.5q-6 3 -15 10.5z" fill="'+L.hair+'"/>';
   if(L.style==="long"||L.style==="mid")h+='<path d="M-10.5 -2q-1-12 10.5-12.5t10.5 12.5q-3-8 -9-9q-4 4 -12 9z" fill="'+L.hair+'"/>';
   if(L.style==="wavy")h+='<path d="M-11 0q-2-13 11-14t11 13q-5-9 -12-9q-4 3 -10 10z" fill="'+L.hair+'"/>';
   if(L.style==="curly")h+='<g fill="'+L.hair+'"><circle cx="-8" cy="-11" r="5"/><circle cx="0" cy="-14" r="5.5"/><circle cx="8" cy="-11" r="5"/><circle cx="-11" cy="-4" r="3.6"/><circle cx="11" cy="-4" r="3.6"/><circle cx="-4" cy="-9" r="3.4"/></g>';
