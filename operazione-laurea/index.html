@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operazione Laurea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Piantina della sede, carta e inchiostro. Una schermata alla volta. */
+:root{
+  --ink:#16233a; --glass:#2d8f95; --tomato:#d9452f; --sun:#f4a93d; --ok:#2f9e76; --paper:#e8eeef; --card:#fbfcfc;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-weight:700;font-size:17px;min-height:50px}
+.btn:active{transform:translateY(1px)}
+.btn.sun{background:var(--tomato)}
+.rules{padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes fall{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(112vh) rotate(720deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="intro" class="screen on" aria-label="Inizio">
+<style>
+#intro{padding:max(22px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));overflow-y:auto;gap:22px}
+#intro .top{display:flex;flex-direction:column;gap:6px}
+#intro .big{font-family:var(--display);font-weight:800;font-size:clamp(96px,32vw,150px);line-height:.85;color:var(--tomato);letter-spacing:-.04em;margin-top:6px}
+#intro .big small{font-size:.42em;letter-spacing:0}
+#intro .meter{height:16px;border:3px solid var(--ink);border-radius:8px;position:relative;margin:8px 0 2px;width:86%}
+#intro .meter::after{content:"";position:absolute;right:-9px;top:3px;width:6px;height:6px;background:var(--ink);border-radius:0 2px 2px 0}
+#intro .meter i{position:absolute;left:0;top:0;bottom:0;width:3%;background:var(--tomato);border-radius:3px}
+#intro .cap{font-size:13px;opacity:.75}
+#intro h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;margin-top:16px;text-wrap:balance}
+#intro .lead{font-size:17px;line-height:1.45;max-width:38ch;margin-top:12px}
+#intro .box{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+#intro .bottom{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:auto;position:sticky;bottom:calc(-1 * max(22px,env(safe-area-inset-bottom)));background:var(--paper);padding:12px 0 max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 14px var(--paper)}
+#intro .again{background:none;border:0;text-decoration:underline;font-size:14px;padding:4px 0;color:var(--ink);opacity:.7}
+</style>
+<div class="top">
+  <p class="mono">San Giovanni a Teduccio · Ingegneria Biomedica</p>
+  <div class="big" aria-label="3 per cento">3<small>%</small></div>
+  <div class="meter" aria-hidden="true"><i></i></div>
+  <p class="cap">Batteria di Martina, il giorno della laurea.</p>
+  <h1>Operazione Laurea</h1>
+  <p class="lead">Il caricabatterie era sul tavolino della terrazza. Adesso non c'è più. Nella sede ci sono sei persone: mettile al loro posto sulla piantina usando gli indizi. Chi è in terrazza l'ha preso.</p>
+</div>
+<div class="box">
+  <p class="mono" style="color:var(--tomato)">Regole</p>
+  <ul class="rules">
+    <li>Una sola persona per riga e una sola per colonna.</li>
+    <li>Nessuno può stare sugli arredi: tavolino, banchi, cattedra, distributori, ciminiera, aiuole, edificio. Sedie, panchine e sdraio invece sì.</li>
+    <li>"Accanto" vuol dire sopra, sotto, a destra o a sinistra. Non in diagonale.</li>
+    <li>Scegli una persona, poi tocca una cella: vuota, ✕, persona.</li>
+  </ul>
+</div>
+<div class="bottom">
+  <button class="btn sun" id="goBtn">Inizia</button>
+  <button class="again" id="resetBtn" hidden>Ricomincia da capo</button>
+</div>
+</section>
+
+<section id="play" class="screen" aria-label="Piantina">
+<style>
+#play{background:var(--paper)}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ink);color:#fff;min-height:54px;flex:none}
+.hud .lvl{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.1}
+.hud .right{display:flex;align-items:center;gap:10px}
+.hud .q{background:none;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:9px;padding:4px 10px;font-size:13px;font-weight:700;min-height:32px}
+.bat{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;flex:none}
+.bat-body{width:46px;height:20px;border:2px solid #fff;border-radius:5px;position:relative;padding:2px}
+.bat-body::after{content:"";position:absolute;right:-6px;top:5px;width:3px;height:6px;background:#fff;border-radius:0 2px 2px 0}
+.bat-body i{display:block;height:100%;width:3%;background:var(--tomato);border-radius:2px;transition:width .5s,background .5s}
+.main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 8px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#board{width:100%;max-width:440px;margin:0 auto;aspect-ratio:1/1}
+#board svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell{cursor:pointer}
+.cell rect.hit{fill:rgba(255,255,255,0)}
+.cell:hover rect.hit{fill:rgba(255,255,255,.18)}
+.tok{animation:pop .22s ease-out;transform-box:fill-box;transform-origin:center}
+.picker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pk{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #c7d2d4;border-radius:12px;padding:6px 8px;min-height:46px;text-align:left;font-size:14px;font-weight:700;line-height:1.1}
+.pk .dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-family:var(--mono)}
+.pk.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;background:#f3f6f6}
+.pk.done .dot{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ok)}
+.pk .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tools{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+.tool{background:#fff;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px;min-height:46px}
+.tool.main-btn{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.tool:disabled{opacity:.45}
+.note{background:var(--card);border-left:6px solid var(--sun);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.42;position:relative}
+.note.bad{border-left-color:var(--tomato)}
+.note.good{border-left-color:var(--ok)}
+.note .x{position:absolute;right:6px;top:4px;background:none;border:0;font-size:20px;line-height:1;padding:6px 8px;opacity:.6}
+.note p{padding-right:22px}
+.clues{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.clues ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:7px;counter-reset:c}
+.clues li{counter-increment:c;display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.38}
+.clues li::before{content:counter(c);flex:none;width:24px;height:24px;border-radius:50%;background:#e3eaeb;font-family:var(--mono);font-size:12px;display:grid;place-items:center;margin-top:1px}
+.clues li.ok::before{content:"✓";background:var(--ok);color:#fff}
+.clues li.no::before{background:var(--tomato);color:#fff}
+.clues .tip{font-size:13px;opacity:.7;line-height:1.35}
+</style>
+<header class="hud"><span class="lvl">La sede, vista dall'alto</span>
+  <div class="right"><button class="q" id="rulesBtn" aria-label="Regole">Regole</button>
+  <div class="bat" role="img" aria-label="Livello batteria"><div class="bat-body"><i class="batFill"></i></div><b class="batPct">3%</b></div></div>
+</header>
+<div class="main" id="main">
+  <div id="board"></div>
+  <div class="picker" id="picker" role="radiogroup" aria-label="Persona da piazzare"></div>
+  <div class="tools">
+    <button class="tool" id="undoBtn">Annulla</button>
+    <button class="tool" id="hintBtn">Suggerimento</button>
+    <button class="tool main-btn" id="checkBtn">Verifica</button>
+  </div>
+  <div class="note" id="note" hidden role="status"><button class="x" id="noteX" aria-label="Chiudi">×</button><p id="noteText"></p></div>
+  <div class="clues">
+    <p class="mono" style="color:var(--tomato)">Indizi</p>
+    <ol id="clueList"></ol>
+    <p class="tip">Un indizio diventa verde quando le persone che nomina sono sulla piantina e lo rispettano; rosso se non lo rispettano.</p>
+  </div>
+</div>
+</section>
+
+<div id="modal" class="modal" hidden>
+<style>
+.modal{position:absolute;inset:0;z-index:10;background:rgba(14,22,38,.72);display:flex;align-items:flex-end;justify-content:center}
+.modal .card{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:20px 20px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:94%;overflow:auto;animation:rise .35s ease-out}
+.modal .tag{color:var(--tomato)}
+.rep{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.38}
+.rep li{background:#eef3f3;border-radius:10px;padding:8px 10px}
+.rep li b{display:block;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.modal h2{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1;text-wrap:balance;margin-top:2px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;background:#fff;border:2px solid #b9c7ca;border-radius:12px;padding:13px 14px;font-weight:600;font-size:16px;min-height:48px}
+.opt.bad{border-color:var(--tomato);background:#fdeceb;animation:shake .4s}
+.opt.good{border-color:var(--ok);background:#dff3ea}
+.rmsg{font-size:15px;line-height:1.4;min-height:1.4em}
+.rmsg.good{color:#176a4d;font-weight:600}
+</style>
+<div class="card" role="dialog" aria-modal="true" aria-labelledby="rQ">
+  <p class="mono tag" id="rTag"></p>
+  <ul class="rep" id="rList"></ul>
+  <h2 id="rQ"></h2>
+  <div class="opts" id="rOpts"></div>
+  <p class="rmsg" id="rMsg" aria-live="polite"></p>
+  <button class="btn" id="rNext" hidden>Avanti</button>
+</div>
+</div>
+
+<section id="reveal" class="screen" aria-label="Il regalo">
+<style>
+#reveal{overflow-y:auto;background:linear-gradient(180deg,#16233a 0,#16233a 230px,var(--paper) 230px)}
+#reveal .wrap{padding:max(22px,env(safe-area-inset-top)) 18px max(34px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+#reveal .head{color:#fff;display:flex;flex-direction:column;gap:6px}
+#reveal .full{font-family:var(--display);font-weight:800;font-size:clamp(46px,16vw,70px);line-height:.9;color:var(--sun);letter-spacing:-.03em}
+#reveal h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,40px);line-height:1;text-wrap:balance}
+#reveal .when{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+#reveal .when b{font-family:var(--display);font-size:30px;line-height:1;font-weight:800}
+#reveal ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+#reveal li{counter-increment:s;background:var(--card);border-radius:14px;padding:12px 14px 12px 52px;position:relative;font-size:16px;line-height:1.35}
+#reveal li::before{content:counter(s);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--tomato);color:#fff;font-family:var(--mono);font-size:14px;display:grid;place-items:center}
+#reveal li b{display:block;font-size:18px}
+.ticket{background:#fff;border-radius:14px;border-left:10px solid var(--glass);padding:14px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 0 rgba(22,35,58,.12)}
+.ticket.t2{border-left-color:var(--tomato)}
+.ticket b{font-family:var(--display);font-size:21px;line-height:1.05;font-weight:800}
+.ticket small{font-size:13px}
+.closing{font-size:17px;line-height:1.45;padding:2px 4px}
+#reveal .replay{align-self:flex-start;background:none;border:0;text-decoration:underline;font-size:14px;opacity:.7;padding:6px 0}
+#confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#confetti i{position:absolute;top:0;width:9px;height:14px;animation:fall linear forwards}
+</style>
+<div id="confetti" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="head">
+    <p class="mono">Batteria ripristinata</p>
+    <div class="full">100%</div>
+    <h1>Congratulazioni, Martina</h1>
+  </div>
+  <div class="when"><span class="mono" style="color:var(--tomato)">Il regalo</span><b>Domenica 3 gennaio</b><span>Una giornata a Napoli, con Manu. Il caricabatterie torna quel giorno.</span></div>
+  <ol>
+    <li><b>Galleria Borbonica</b>La mattina, sottoterra.</li>
+    <li><b>Pranzo</b>A metà giornata, senza fretta.</li>
+    <li><b>Cimitero delle Fontanelle</b>Il pomeriggio.</li>
+  </ol>
+  <div class="ticket"><span class="mono">Ingresso</span><b>Galleria Borbonica</b><small>Napoli · domenica 3 gennaio · orario a sorpresa</small></div>
+  <div class="ticket t2"><span class="mono">Ingresso</span><b>Cimitero delle Fontanelle</b><small>Napoli · domenica 3 gennaio · orario a sorpresa</small></div>
+  <p class="closing">Congratulazioni per la laurea. Il resto lo scopri domenica: porta scarpe comode, si cammina parecchio e si scende ancora di più.</p>
+  <button class="replay" id="replayBtn">Rigioca dall'inizio</button>
+</div>
+</section>
+
+</div>
+
+<!-- Motore del puzzle e dati: questo blocco viene letto anche da solver.js -->
+<script id="core">
+/* ===== Motore del Murdoku (usato dalla pagina e da solver.js) =====
+   Un indizio è {t:"testo", f:[condizioni]}. Condizioni:
+   su una persona p: room(r) notroom(r) indoor(v) windows(v) adj(o) notadj(o) col(o) notcol(o) row(o) on(f)
+   tra due persone p,q: same diff above dabove left dleft  (p rispetto a q) */
+var Core=(function(){
+function L(c){return "ABCDEFGH".charAt(c)}
+function nm(c){return L(c[1])+(c[0]+1)}
+function roomAt(P,r,c){return P.rooms[r].charAt(c)}
+function objAt(P,r,c){return P.objects[r+","+c]||null}
+function featAt(P,r,c){return P.features[r+","+c]||null}
+function free(P,r,c){return !objAt(P,r,c)}
+function adjObj(P,r,c,o){var d=[[1,0],[-1,0],[0,1],[0,-1]];for(var i=0;i<4;i++){var y=r+d[i][0],x=c+d[i][1];if(y>=0&&x>=0&&y<P.N&&x<P.N&&objAt(P,y,x)===o)return true}return false}
+function colObj(P,c,o){for(var r=0;r<P.N;r++)if(objAt(P,r,c)===o)return true;return false}
+function rowObj(P,r,o){for(var c=0;c<P.N;c++)if(objAt(P,r,c)===o)return true;return false}
+var UNARY={room:1,notroom:1,indoor:1,windows:1,adj:1,notadj:1,col:1,notcol:1,row:1,on:1};
+function unaryOK(P,k,cell){var r=cell[0],c=cell[1],R=roomAt(P,r,c),I=P.roomInfo[R];
+  switch(k.k){
+    case "room":return R===k.r;
+    case "notroom":return R!==k.r;
+    case "indoor":return !!I.in===k.v;
+    case "windows":return !!I.win===k.v;
+    case "adj":return adjObj(P,r,c,k.o);
+    case "notadj":return !adjObj(P,r,c,k.o);
+    case "col":return colObj(P,c,k.o);
+    case "notcol":return !colObj(P,c,k.o);
+    case "row":return rowObj(P,r,k.o);
+    case "on":return featAt(P,r,c)===k.f;
+  }return false}
+function binaryOK(P,k,a,b){
+  switch(k.k){
+    case "same":return roomAt(P,a[0],a[1])===roomAt(P,b[0],b[1]);
+    case "diff":return roomAt(P,a[0],a[1])!==roomAt(P,b[0],b[1]);
+    case "above":return a[0]<b[0];
+    case "dabove":return a[0]===b[0]-1;
+    case "left":return a[1]<b[1];
+    case "dleft":return a[1]===b[1]-1;
+  }return false}
+function flat(clues){var a=[];clues.forEach(function(c,i){c.f.forEach(function(k){var o={};for(var x in k)o[x]=k[x];o.ci=i;a.push(o)})});return a}
+function predOK(P,k,pos){if(!pos[k.p]||(!UNARY[k.k]&&!pos[k.q]))return null;return UNARY[k.k]?unaryOK(P,k,pos[k.p]):binaryOK(P,k,pos[k.p],pos[k.q])}
+/* vero/falso/null (non ancora verificabile) per ogni indizio, date le posizioni */
+function clueState(P,clue,pos){var res=true;for(var i=0;i<clue.f.length;i++){var v=predOK(P,clue.f[i],pos);if(v===false)return false;if(v===null)res=null}return res}
+function cells(P){var a=[];for(var r=0;r<P.N;r++)for(var c=0;c<P.N;c++)if(free(P,r,c))a.push([r,c]);return a}
+
+/* tutte le soluzioni (backtracking), fino a max */
+function solve(P,clues,max){
+  var F=flat(clues),ids=P.people.map(function(p){return p.k}),out=[],pos={},usedR={},usedC={},all=cells(P);
+  var un={};ids.forEach(function(id){un[id]=all.filter(function(cl){return F.every(function(k){return !(UNARY[k.k]&&k.p===id)||unaryOK(P,k,cl)})})});
+  function rec(i){if(out.length>=max)return;
+    if(i===ids.length){out.push(JSON.parse(JSON.stringify(pos)));return}
+    var id=ids[i];un[id].forEach(function(cl){
+      if(out.length>=max||usedR[cl[0]]||usedC[cl[1]])return;pos[id]=cl;
+      var ok=F.every(function(k){if(UNARY[k.k]||(k.p!==id&&k.q!==id))return true;var v=predOK(P,k,pos);return v!==false});
+      if(ok){usedR[cl[0]]=usedC[cl[1]]=1;rec(i+1);usedR[cl[0]]=usedC[cl[1]]=0}
+      delete pos[id];
+    })}
+  rec(0);return out;
+}
+
+/* deduzione passo passo, come la farebbe una persona */
+function deduce(P,clues){
+  var F=flat(clues),ids=P.people.map(function(p){return p.k}),all=cells(P),N=P.N;
+  var cand={},placed={},steps=[];
+  ids.forEach(function(id){cand[id]=all.slice()});
+  function cut(id,keep){var b=cand[id].length;cand[id]=cand[id].filter(keep);return cand[id].length<b}
+  function snap(){return JSON.parse(JSON.stringify({c:cand,pl:placed}))}
+  F.forEach(function(k){if(UNARY[k.k])cut(k.p,function(cl){return unaryOK(P,k,cl)})});
+  for(var guard=0;guard<300;guard++){
+    var ch=false;
+    F.forEach(function(k){if(UNARY[k.k])return;
+      if(cut(k.p,function(a){return cand[k.q].some(function(b){return a[0]!==b[0]&&a[1]!==b[1]&&binaryOK(P,k,a,b)})}))ch=true;
+      if(cut(k.q,function(b){return cand[k.p].some(function(a){return a[0]!==b[0]&&a[1]!==b[1]&&binaryOK(P,k,a,b)})}))ch=true;
+    });
+    ids.forEach(function(id){if(!placed[id])return;var c=placed[id];
+      ids.forEach(function(o){if(o!==id&&cut(o,function(cl){return cl[0]!==c[0]&&cl[1]!==c[1]}))ch=true})});
+    if(ch)continue;
+    var done=false;
+    var best=null,bu=1e9;
+    ids.forEach(function(id){if(placed[id]||cand[id].length!==1)return;var u=baseCells(P,F,id,placed).U.length;if(u<bu){bu=u;best=id}});
+    if(best){var s=snap();placed[best]=cand[best][0];steps.push({snap:s,p:best,cell:placed[best],kind:"single"});done=true}
+    if(done)continue;
+    for(var ax=0;ax<2&&!done;ax++)for(var v=0;v<N&&!done;v++){
+      var who=ids.filter(function(id){return cand[id].some(function(cl){return cl[ax]===v})});
+      if(who.length===1&&!placed[who[0]]){var id=who[0];
+        var c2=cand[id].filter(function(cl){return cl[ax]===v});
+        if(c2.length<cand[id].length){
+          if(c2.length===1){var s2=snap();placed[id]=c2[0];steps.push({snap:s2,p:id,cell:c2[0],kind:"hidden",ax:ax,v:v})}
+          else cand[id]=c2;
+          done=true;
+        }}
+    }
+    if(!done)break;
+  }
+  return {solved:ids.every(function(id){return placed[id]}),steps:steps,cand:cand,placed:placed};
+}
+
+/* ---- testo del suggerimento ---- */
+function cap(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1]}
+/* celle possibili per id dati i suoi indizi e le persone già piazzate */
+function baseCells(P,F,id,pl){
+  var used=[],occ=Object.keys(pl);
+  var base=cells(P).filter(function(cl){return F.every(function(k){var ok;
+    if(UNARY[k.k]){if(k.p!==id)return true;ok=unaryOK(P,k,cl)}
+    else{if(k.p!==id&&k.q!==id)return true;var o=k.p===id?k.q:k.p;if(!pl[o])return true;
+      ok=k.p===id?binaryOK(P,k,cl,pl[o]):binaryOK(P,k,pl[o],cl)}
+    if(!ok&&used.indexOf(k.ci)<0)used.push(k.ci);return ok})});
+  var U=base.filter(function(cl){return !occ.some(function(o){return pl[o][0]===cl[0]||pl[o][1]===cl[1]})});
+  return {base:base,U:U,used:used.sort(function(a,b){return a-b})};
+}
+function explain(P,step,clues){
+  var F=flat(clues),who={},a={},di={};P.people.forEach(function(p){who[p.k]=p.n;a[p.k]=p.a;di[p.k]=p.d});
+  var id=step.p,pl=step.snap.pl,occ=Object.keys(pl),target=nm(step.cell),s="";
+  if(step.kind==="hidden"){
+    var lab=step.ax===0?"riga "+(step.v+1):"colonna "+L(step.v);
+    return "Ogni riga e ogni colonna deve avere una persona. Guarda la "+lab+": gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la "+lab+" tocca "+a[id]+", e lì c'è una sola cella libera: "+target+".";
+  }
+  var bc=baseCells(P,F,id,pl),nums=bc.used.map(function(i){return i+1});
+  if(occ.length===P.people.length-1)
+    return "Restano libere solo la riga "+(step.cell[0]+1)+" e la colonna "+L(step.cell[1])+", e manca solo "+who[id]+". Quindi "+who[id]+" va in "+target+(nums.length?" (rispetta anche l'indizio "+list(nums)+").":".");
+  if(nums.length)s+=(nums.length>1?"Con gli indizi ":"Con l'indizio ")+list(nums)+", "+who[id]+" può stare solo in "+(bc.base.length<=8?list(bc.base.map(nm)):"una parte della piantina")+". ";
+  else s+=cap(who[id])+" non ha indizi diretti. ";
+  var gone=bc.base.filter(function(cl){return bc.U.indexOf(cl)<0});
+  if(gone.length&&gone.length<=6){var bl=[];gone.forEach(function(cl){occ.forEach(function(o){if((pl[o][0]===cl[0]||pl[o][1]===cl[1])&&bl.indexOf(di[o])<0)bl.push(di[o])})});
+    s+=list(gone.map(nm))+(gone.length>1?" sono":" è")+" sulla riga o sulla colonna "+list(bl)+". "}
+  else if(gone.length)s+="Togli le righe e le colonne già occupate. ";
+  bc.U.forEach(function(u){if(u[0]===step.cell[0]&&u[1]===step.cell[1])return;
+    var why=null;
+    F.some(function(k){if(UNARY[k.k]||(k.p!==id&&k.q!==id))return false;var o=k.p===id?k.q:k.p;if(pl[o])return false;
+      var pl2={};for(var x in pl)pl2[x]=pl[x];pl2[id]=u;
+      var ok=baseCells(P,F,o,pl2).U.length>0;
+      if(!ok){why="se "+who[id]+" fosse in "+nm(u)+", per l'indizio "+(k.ci+1)+" "+who[o]+" non avrebbe nessuna cella libera";return true}return false});
+    s+=why?cap(why)+". ":"In "+nm(u)+" non regge con gli altri indizi. ";
+  });
+  s+="Resta "+target+".";
+  return cap(s);
+}
+return {cap:cap,nm:nm,L:L,roomAt:roomAt,objAt:objAt,featAt:featAt,free:free,cells:cells,solve:solve,deduce:deduce,explain:explain,clueState:clueState};
+})();
+
+/* ===== Il puzzle =====
+   rooms: una stringa per riga, una lettera per cella (T terrazza, A aula, K corridoio, G cortile, P piazzetta)
+   objects: arredi su cui non si può stare; features: si può stare sopra
+   clues: testo mostrato + condizioni verificate dal motore (vedi in cima a questo script) */
+var PUZZLE={N:6,
+ rooms:["TTTAAA","TTTAAA","KKKAAA","KGGGPP","KGGGPP","KGGGPP"],
+ roomInfo:{T:{n:"terrazza",in:false},A:{n:"aula",in:true,win:true},K:{n:"corridoio",in:true,win:false},G:{n:"cortile",in:false},P:{n:"piazzetta",in:false}},
+ objects:{"0,1":"tavolino","1,4":"banco","2,4":"banco","0,5":"cattedra","2,1":"distributore","4,0":"distributore","3,3":"ciminiera","4,2":"aiuola","5,1":"aiuola","3,5":"edificio","4,5":"edificio"},
+ features:{"1,3":"sedia","2,3":"sedia","5,3":"panchina","5,5":"panchina","1,0":"sdraio"},
+ people:[
+  {k:"martina",n:"Martina",a:"a Martina",d:"di Martina",i:"Ma",c:"#d9452f"},
+  {k:"manu",n:"Manu",a:"a Manu",d:"di Manu",i:"Mn",c:"#16233a"},
+  {k:"guida",n:"la Guida",a:"alla Guida",d:"della Guida",i:"G",c:"#2d8f95"},
+  {k:"pizzaiolo",n:"il Pizzaiolo",a:"al Pizzaiolo",d:"del Pizzaiolo",i:"P",c:"#c07a12"},
+  {k:"custode",n:"il Custode",a:"al Custode",d:"del Custode",i:"C",c:"#6b4fa0"},
+  {k:"relatrice",n:"la Relatrice",a:"alla Relatrice",d:"della Relatrice",i:"R",c:"#2f8a5e"}],
+ clues:[
+  {t:"La Relatrice è seduta su una panchina della piazzetta.",f:[{k:"on",p:"relatrice",f:"panchina"},{k:"room",p:"relatrice",r:"P"}]},
+  {t:"Martina è in una stanza con le finestre, accanto alla cattedra.",f:[{k:"windows",p:"martina",v:true},{k:"adj",p:"martina",o:"cattedra"}]},
+  {t:"Il Custode è all'aperto, nella stessa colonna della ciminiera.",f:[{k:"indoor",p:"custode",v:false},{k:"col",p:"custode",o:"ciminiera"}]},
+  {t:"Il Pizzaiolo è nella stessa stanza del Custode.",f:[{k:"same",p:"pizzaiolo",q:"custode"}]},
+  {t:"La Guida è al chiuso, nella colonna subito a destra di quella del Pizzaiolo.",f:[{k:"indoor",p:"guida",v:true},{k:"dleft",p:"pizzaiolo",q:"guida"}]},
+  {t:"Manu non è nel corridoio.",f:[{k:"notroom",p:"manu",r:"K"}]}
+ ],
+ keyRoom:"T", culprit:"manu"
+};
+</script>
+
+<script>
+(function(){
+"use strict";
+var P=PUZZLE,N=P.N;
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var KEY="operazioneLaureaMurdoku1";
+var store={
+  get:function(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}},
+  set:function(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},
+  clear:function(){try{localStorage.removeItem(KEY)}catch(e){}}
+};
+function emptyGrid(){var g=[];for(var r=0;r<N;r++){g.push([]);for(var c=0;c<N;c++)g[r].push("")}return g}
+function fresh(){return {grid:emptyGrid(),sel:"martina",phase:"intro",q:0,bat:3,hist:[]}}
+var S=store.get();
+if(!S||!S.grid||S.grid.length!==N)S=fresh();
+if(!S.hist)S.hist=[];
+function save(){store.set(S)}
+var SOL=Core.solve(P,P.clues,2)[0];
+var PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p});
+function show(id){$$(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
+
+/* ---------- batteria ---------- */
+function renderBat(){
+  var p=Math.max(0,Math.min(100,Math.round(S.bat)));
+  $$(".batFill").forEach(function(f){f.style.width=p+"%";f.style.background=p<25?"var(--tomato)":p<65?"var(--sun)":"var(--ok)"});
+  $$(".batPct").forEach(function(b){b.textContent=p+"%"});
+}
+
+/* ---------- disegno della piantina ---------- */
+var M=20,Z=60,W=M+N*Z+4;
+function X(c){return M+c*Z}function Y(r){return M+r*Z}
+function roomFill(R){return {T:"url(#pT)",A:"url(#pA)",K:"url(#pK)",G:"url(#pG)",P:"url(#pP)"}[R]}
+function drawObj(o,r,c){
+  var x=X(c),y=Y(r),cx=x+Z/2,cy=y+Z/2;
+  switch(o){
+  case "tavolino":return '<circle cx="'+(cx+2)+'" cy="'+(cy+3)+'" r="19" fill="#000" opacity=".18"/><circle cx="'+cx+'" cy="'+cy+'" r="19" fill="#b98a5a" stroke="#7e5a35" stroke-width="2"/>'+
+    '<rect x="'+(cx-6)+'" y="'+(cy-9)+'" width="12" height="13" rx="2" fill="#fff" stroke="#16233a" stroke-width="1.5"/><path d="M'+(cx-3)+' '+(cy-9)+'v-4M'+(cx+3)+' '+(cy-9)+'v-4" stroke="#16233a" stroke-width="1.8"/>'+
+    '<path d="M'+cx+' '+(cy+4)+'c0 8 10 6 9 13" stroke="#16233a" stroke-width="1.5" fill="none"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="25" fill="none" stroke="#f4a93d" stroke-width="2" stroke-dasharray="4 4"/>';
+  case "banco":return '<rect x="'+(x+5)+'" y="'+(y+14)+'" width="50" height="30" rx="3" fill="#dcb47c" stroke="#a97f48" stroke-width="2"/><path d="M'+(x+22)+' '+(y+14)+'v30M'+(x+38)+' '+(y+14)+'v30" stroke="#a97f48" stroke-width="1.2"/><rect x="'+(x+12)+'" y="'+(y+20)+'" width="8" height="10" fill="#fff" opacity=".8"/>';
+  case "cattedra":return '<rect x="'+(x+6)+'" y="'+(y+10)+'" width="48" height="34" rx="3" fill="#a8743f" stroke="#7a5128" stroke-width="2"/><rect x="'+(x+14)+'" y="'+(y+17)+'" width="18" height="12" rx="1.5" fill="#2a323a"/><rect x="'+(x+36)+'" y="'+(y+18)+'" width="11" height="14" fill="#fbfcfc" transform="rotate(8 '+(x+41)+' '+(y+25)+')"/>';
+  case "distributore":var col=c===0?"#d9452f":"#2f6bb3";
+    return '<rect x="'+(x+7)+'" y="'+(y+7)+'" width="46" height="46" rx="4" fill="'+col+'" stroke="#16233a" stroke-width="2"/><rect x="'+(x+12)+'" y="'+(y+12)+'" width="26" height="36" rx="2" fill="#dfeef3"/>'+
+     '<path d="M'+(x+12)+' '+(y+24)+'h26M'+(x+12)+' '+(y+36)+'h26" stroke="#9fb6be" stroke-width="1.5"/><circle cx="'+(x+45)+'" cy="'+(y+18)+'" r="2.5" fill="#fff"/><circle cx="'+(x+45)+'" cy="'+(y+26)+'" r="2.5" fill="#fff"/><rect x="'+(x+42)+'" y="'+(y+36)+'" width="7" height="10" rx="1" fill="#16233a"/>';
+  case "ciminiera":return '<circle cx="'+(cx+3)+'" cy="'+(cy+4)+'" r="23" fill="#000" opacity=".2"/><circle cx="'+cx+'" cy="'+cy+'" r="23" fill="#a8553e" stroke="#6e3326" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none" stroke="#c9775c" stroke-width="3" stroke-dasharray="6 3"/><circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#2e1a14"/>';
+  case "aiuola":return '<path d="M'+(x+6)+' '+(y+30)+'q6 -22 16 -14t14 -6t18 14q2 16 -10 20t-16 2t-18 -2q-6 -6 -4 -14z" fill="#6aa85b" stroke="#efe6cf" stroke-width="4"/><circle cx="'+(x+22)+'" cy="'+(y+30)+'" r="5" fill="#4c8b47"/><circle cx="'+(x+38)+'" cy="'+(y+28)+'" r="4" fill="#4c8b47"/>';
+  }return "";
+}
+function drawFeat(f,r,c){
+  var x=X(c),y=Y(r),cx=x+Z/2,cy=y+Z/2;
+  switch(f){
+  case "sedia":return '<rect x="'+(cx-11)+'" y="'+(cy-9)+'" width="22" height="20" rx="4" fill="#c48a56" stroke="#8f5a32" stroke-width="1.5"/><rect x="'+(cx-11)+'" y="'+(cy-13)+'" width="22" height="5" rx="2" fill="#8f5a32"/>';
+  case "panchina":return '<rect x="'+(x+8)+'" y="'+(y+40)+'" width="44" height="12" rx="2" fill="#7a7f88" stroke="#4f545c" stroke-width="1.5"/><path d="M'+(x+8)+' '+(y+44)+'h44M'+(x+8)+' '+(y+48)+'h44" stroke="#9aa0a8" stroke-width="1"/>';
+  case "sdraio":return '<g transform="rotate(-12 '+cx+' '+cy+')"><rect x="'+(cx-10)+'" y="'+(cy-22)+'" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M'+(cx-10)+' '+(cy-14)+'h20M'+(cx-10)+' '+(cy-4)+'h20M'+(cx-10)+' '+(cy+6)+'h20M'+(cx-10)+' '+(cy+16)+'h20" stroke="#f4a93d" stroke-width="4"/></g>';
+  }return "";
+}
+function boardSVG(){
+  var h='<svg viewBox="0 0 '+W+' '+W+'" role="grid" aria-label="Piantina della sede, griglia 6 per 6"><defs>'+
+   '<pattern id="pT" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#d9d3c5"/><path d="M0 0H20M0 0V20" stroke="#c4bca9" stroke-width="1"/></pattern>'+
+   '<pattern id="pA" width="60" height="12" patternUnits="userSpaceOnUse"><rect width="60" height="12" fill="#efe3c8"/><path d="M0 12H60M30 0V12" stroke="#e0d0ad" stroke-width="1"/></pattern>'+
+   '<pattern id="pK" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#cdd5d9"/><path d="M0 0H30M0 0V30" stroke="#bcc6cb" stroke-width="1"/></pattern>'+
+   '<pattern id="pG" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#d6a688"/><path d="M0 0H20M0 5H20M10 0V5M0 5V10M20 5V10" stroke="#bf8a6c" stroke-width="1"/></pattern>'+
+   '<pattern id="pP" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e2ded3"/><path d="M0 0H30M0 0V30" stroke="#cfc9ba" stroke-width="1.2"/></pattern>'+
+   '</defs><rect width="'+W+'" height="'+W+'" fill="var(--paper)"/>';
+  var r,c;
+  for(r=0;r<N;r++)for(c=0;c<N;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+roomFill(Core.roomAt(P,r,c))+'"/>';
+  // griglia
+  var g="";for(var i=0;i<=N;i++){g+='<path d="M'+X(i)+' '+M+'V'+(M+N*Z)+'M'+M+' '+Y(i)+'H'+(M+N*Z)+'"/>'}
+  h+='<g stroke="#16233a" stroke-opacity=".16" stroke-width="1">'+g+'</g>';
+  // arredi e oggetti
+  for(r=0;r<N;r++)for(c=0;c<N;c++){var f=Core.featAt(P,r,c);if(f)h+=drawFeat(f,r,c)}
+  for(r=0;r<N;r++)for(c=0;c<N;c++){var o=Core.objAt(P,r,c);if(o&&o!=="edificio")h+=drawObj(o,r,c)}
+  // edificio blu (F4:F5)
+  var ex=X(5),ey=Y(3);
+  h+='<rect x="'+(ex+3)+'" y="'+(ey+5)+'" width="54" height="112" fill="#000" opacity=".18"/><rect x="'+(ex+1)+'" y="'+(ey+2)+'" width="54" height="112" fill="#2d4ea3" stroke="#1e3578" stroke-width="2.5"/>'+
+   '<rect x="'+(ex+8)+'" y="'+(ey+8)+'" width="6" height="100" fill="#e8b84a"/>'+
+   '<g font-family="DM Mono,monospace" font-size="9.5" fill="#fff" text-anchor="middle" letter-spacing=".5"><text transform="translate('+(ex+44)+' '+(ey+58)+') rotate(90)">ALLA FONTE</text><text transform="translate('+(ex+30)+' '+(ey+58)+') rotate(90)">DELLE SCIENZE</text></g>';
+  // muri tra stanze
+  var w="";
+  for(r=0;r<N;r++)for(c=0;c<N;c++){var R=Core.roomAt(P,r,c);
+    if(c<N-1&&Core.roomAt(P,r,c+1)!==R)w+='M'+X(c+1)+' '+Y(r)+'V'+Y(r+1);
+    if(r<N-1&&Core.roomAt(P,r+1,c)!==R)w+='M'+X(c)+' '+Y(r+1)+'H'+X(c+1)}
+  h+='<path d="'+w+'" stroke="#16233a" stroke-width="3.5" stroke-linecap="square" fill="none"/>';
+  h+='<rect x="'+M+'" y="'+M+'" width="'+N*Z+'" height="'+N*Z+'" fill="none" stroke="#16233a" stroke-width="4"/>';
+  // finestre dell'aula, sul muro esterno
+  var wn="";for(var q=3;q<6;q++)wn+='M'+(X(q)+8)+' '+M+'H'+(X(q+1)-8);for(q=0;q<3;q++)wn+='M'+X(6)+' '+(Y(q)+8)+'V'+(Y(q+1)-8);
+  h+='<path d="'+wn+'" stroke="#16233a" stroke-width="7"/><path d="'+wn+'" stroke="#9bd6f0" stroke-width="3.5"/>';
+  // nomi delle stanze
+  [["TERRAZZA",0,0],["AULA",0,3],["CORRIDOIO",2,0],["CORTILE",3,1],["PIAZZETTA",3,4]].forEach(function(l){
+    var tw=l[0].length*5.6+8;
+    h+='<rect x="'+(X(l[2])+3)+'" y="'+(Y(l[1])+3)+'" width="'+tw+'" height="12" rx="3" fill="#16233a" opacity=".82"/><text x="'+(X(l[2])+7)+'" y="'+(Y(l[1])+12)+'" font-family="DM Mono,monospace" font-size="8.5" fill="#fff" letter-spacing=".5">'+l[0]+'</text>'});
+  // coordinate
+  for(c=0;c<N;c++)h+='<text x="'+(X(c)+Z/2)+'" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+Core.L(c)+'</text>';
+  for(r=0;r<N;r++)h+='<text x="9" y="'+(Y(r)+Z/2+4)+'" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+(r+1)+'</text>';
+  h+='<g id="marks"></g><g id="hits">';
+  for(r=0;r<N;r++)for(c=0;c<N;c++){
+    var ob=Core.objAt(P,r,c);
+    h+='<g class="cell" data-r="'+r+'" data-c="'+c+'" tabindex="'+(ob?-1:0)+'" role="gridcell"><rect class="hit" x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'"/></g>';
+  }
+  return h+'</g></svg>';
+}
+function objName(o){return {tavolino:"il tavolino con il caricabatterie",banco:"un banco",cattedra:"la cattedra",distributore:"un distributore",ciminiera:"la ciminiera",aiuola:"un'aiuola",edificio:"l'edificio blu"}[o]}
+
+/* ---------- stato della griglia ---------- */
+function positions(){var pos={};for(var r=0;r<N;r++)for(var c=0;c<N;c++){var v=S.grid[r][c];if(v&&v!=="x")pos[v]=[r,c]}return pos}
+function conflicts(){
+  var pos=positions(),bad={};var ks=Object.keys(pos);
+  ks.forEach(function(a){ks.forEach(function(b){if(a<b&&(pos[a][0]===pos[b][0]||pos[a][1]===pos[b][1])){bad[a]=1;bad[b]=1}})});
+  return bad;
+}
+function renderMarks(){
+  var pos=positions(),bad=conflicts(),h="";
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var v=S.grid[r][c],cx=X(c)+Z/2,cy=Y(r)+Z/2;
+    var cell=document.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
+    if(v==="x"){h+='<path d="M'+(cx-11)+' '+(cy-11)+'L'+(cx+11)+' '+(cy+11)+'M'+(cx+11)+' '+(cy-11)+'L'+(cx-11)+' '+(cy+11)+'" stroke="#16233a" stroke-width="4" stroke-linecap="round" opacity=".7"/>';
+      cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", esclusa")}
+    else if(v){var p=PEOPLE[v];
+      h+='<g class="tok'+(lastSet===r+","+c?"":" still")+'"><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="20" fill="#000" opacity=".25"/><circle cx="'+cx+'" cy="'+cy+'" r="20" fill="'+p.c+'" stroke="'+(bad[v]?"#d9452f":"#fff")+'" stroke-width="'+(bad[v]?4:3)+'"'+(bad[v]?' stroke-dasharray="5 3"':'')+'/>'+
+         '<text x="'+cx+'" y="'+(cy+5.5)+'" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="16" fill="#fff">'+p.i+'</text></g>';
+      cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
+    else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+objName(ob):", vuota"))}
+  }
+  $("#marks").innerHTML=h;
+  $$(".tok.still").forEach(function(t){t.style.animation="none"});
+  lastSet=null;
+}
+var lastSet=null;
+function renderPicker(){
+  var pos=positions();
+  $("#picker").innerHTML=P.people.map(function(p){
+    return '<button type="button" role="radio" aria-checked="'+(S.sel===p.k)+'" class="pk'+(S.sel===p.k?" sel":"")+(pos[p.k]?" done":"")+'" data-k="'+p.k+'"><span class="dot" style="background:'+p.c+'">'+p.i+'</span><span class="nm">'+Core.cap(p.n.replace(/^(il|la) /,""))+'</span></button>';
+  }).join("");
+}
+function renderClues(){
+  var pos=positions(),ok=0;
+  $("#clueList").innerHTML=P.clues.map(function(cl){
+    var st=Core.clueState(P,cl,pos);if(st===true)ok++;
+    return '<li class="'+(st===true?"ok":st===false?"no":"")+'">'+cl.t+'</li>';
+  }).join("");
+  if(S.phase==="play"){S.bat=3+Math.round(77*ok/P.clues.length);renderBat()}
+}
+function renderAll(){renderMarks();renderPicker();renderClues();$("#undoBtn").disabled=!S.hist.length}
+function note(msg,kind){$("#noteText").textContent=msg;var n=$("#note");n.className="note"+(kind?" "+kind:"");n.hidden=false}
+function hideNote(){$("#note").hidden=true}
+
+function pushHist(){S.hist.push(JSON.stringify(S.grid));if(S.hist.length>150)S.hist.shift()}
+function tapCell(r,c){
+  if(S.phase!=="play")return;
+  var ob=Core.objAt(P,r,c);
+  if(ob){note(Core.nm([r,c])+": qui c'è "+objName(ob)+". Nessuno può starci.");return}
+  var v=S.grid[r][c];pushHist();
+  if(v==="")S.grid[r][c]="x";
+  else if(v==="x"){
+    var old=positions()[S.sel];if(old)S.grid[old[0]][old[1]]="";
+    S.grid[r][c]=S.sel;lastSet=r+","+c;
+  }else S.grid[r][c]="";
+  renderAll();save();
+}
+function undo(){if(!S.hist.length)return;S.grid=JSON.parse(S.hist.pop());save();renderAll();hideNote()}
+
+/* ---------- suggerimento ---------- */
+function hint(){
+  var pos=positions(),bad=conflicts(),ks=Object.keys(bad);
+  if(ks.length){note("Due persone sono sulla stessa riga o sulla stessa colonna: "+ks.map(function(k){return PEOPLE[k].n}).join(" e ")+". Ogni riga e ogni colonna ne può avere una sola.","bad");return}
+  var violated=[];P.clues.forEach(function(cl,i){if(Core.clueState(P,cl,pos)===false)violated.push(i+1)});
+  if(violated.length){note("L'indizio "+violated.join(" e l'indizio ")+" non è rispettato dalle posizioni attuali. Parti da lì.","bad");return}
+  for(var k in pos){if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){
+    note(Core.cap(PEOPLE[k].n)+" in "+Core.nm(pos[k])+" per ora non contraddice niente, ma più avanti non regge. Togli quella pedina e riparti da un indizio sicuro.","bad");return}}
+  for(var p in SOL){var s=SOL[p];if(S.grid[s[0]][s[1]]==="x"){note("Hai escluso "+Core.nm(s)+", ma lì qualcuno ci deve stare. Togli la ✕.","bad");return}}
+  var d=Core.deduce(P,P.clues);
+  for(var i=0;i<d.steps.length;i++){var st=d.steps[i];if(!pos[st.p]){
+    note("Prossimo passo, "+PEOPLE[st.p].n+". "+Core.explain(P,st,P.clues));
+    S.sel=st.p;save();renderPicker();return}}
+  note("Ci sono tutti. Premi Verifica.");
+}
+
+/* ---------- verifica ---------- */
+function check(){
+  var pos=positions(),n=Object.keys(pos).length;
+  if(n<N){note("Mancano ancora "+(N-n)+(N-n===1?" persona.":" persone."),"bad");shakeBoard();return}
+  if(Object.keys(conflicts()).length){note("Due persone sono sulla stessa riga o colonna.","bad");shakeBoard();return}
+  var violated=[];P.clues.forEach(function(cl,i){if(Core.clueState(P,cl,pos)!==true)violated.push(i+1)});
+  if(violated.length){note("Qualcosa non torna: "+(violated.length>1?"gli indizi "+violated.join(", ")+" non sono rispettati.":"l'indizio "+violated[0]+" non è rispettato."),"bad");shakeBoard();return}
+  for(var k in SOL)if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){note("Qualcosa non torna. Rileggi gli indizi.","bad");shakeBoard();return}
+  S.phase="q";S.q=0;S.bat=88;save();renderBat();renderClues();
+  note("Tutti al loro posto. Ora il verbale.","good");
+  setTimeout(openQ,900);
+}
+function shakeBoard(){var b=$("#board");b.style.animation="none";void b.offsetWidth;b.style.animation="shake .4s"}
+
+/* ---------- verbale: tre domande ---------- */
+function roomOf(k){return P.roomInfo[Core.roomAt(P,SOL[k][0],SOL[k][1])].n}
+function byRow(){return P.people.map(function(p){return p.k}).sort(function(a,b){return SOL[a][0]-SOL[b][0]})}
+var SAYS={
+  martina:"Ero in aula, accanto alla cattedra. La batteria era già bassa prima della proclamazione.",
+  manu:"Il caricabatterie l'ho preso io. Le tappe della giornata le ho messe in fila come sulla piantina: dall'alto in basso.",
+  guida:"Accompagno le persone nella Galleria Borbonica, sotto Napoli.",
+  pizzaiolo:"Il pranzo lo preparo io.",
+  custode:"Apro il Cimitero delle Fontanelle.",
+  relatrice:"La batteria non l'ho scaricata io. Al massimo, la tesi."
+};
+var QS=[
+ {tag:"Verbale · 1 di 3",
+  list:function(){return byRow().map(function(k){return [Core.cap(PEOPLE[k].n)+" · "+Core.nm(SOL[k]),"In "+roomOf(k)+"."]})},
+  q:"Il caricabatterie era sul tavolino della terrazza. Chi l'ha preso?",
+  opts:P.people.map(function(p){return Core.cap(p.n)}),ok:1,
+  bad:function(n){var k=P.people[n].k;return Core.cap(PEOPLE[k].n)+" era in "+roomOf(k)+". In terrazza c'era una persona sola."},
+  good:"In terrazza c'era solo Manu."},
+ {tag:"Verbale · 2 di 3",
+  list:function(){return byRow().filter(function(k){return k!=="martina"}).map(function(k){return [Core.cap(PEOPLE[k].n)+" · riga "+(SOL[k][0]+1),SAYS[k]]})},
+  q:"In che ordine si fa la giornata?",
+  opts:["Galleria Borbonica, pranzo, Fontanelle","Pranzo, Fontanelle, Galleria Borbonica","Fontanelle, pranzo, Galleria Borbonica","Galleria Borbonica, Fontanelle, pranzo"],ok:0,
+  bad:function(){return "Guarda le righe: la Guida è nella riga "+(SOL.guida[0]+1)+", il Pizzaiolo nella "+(SOL.pizzaiolo[0]+1)+", il Custode nella "+(SOL.custode[0]+1)+"."},
+  good:"Galleria Borbonica la mattina, pranzo, Fontanelle il pomeriggio."},
+ {tag:"Verbale · 3 di 3",
+  list:function(){return [["Manu","Il caricabatterie te lo restituisco la prima domenica del nuovo anno."],["Agenda","Il 1° gennaio 2027 cade di venerdì."]]},
+  q:"Quando?",
+  opts:["Sabato 2 gennaio","Domenica 3 gennaio","Mercoledì 6 gennaio","Domenica 10 gennaio"],ok:1,
+  bad:function(n){return ["Il sabato viene subito dopo il venerdì: non è ancora domenica.","","Il 6 è la Befana, e cade di mercoledì.","È una domenica, ma non la prima."][n]},
+  good:"Venerdì 1, sabato 2, domenica 3 gennaio."}
+];
+function esc(t){return String(t).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
+function openQ(){
+  var i=S.q,Q=QS[i],done=false;
+  $("#rTag").textContent=Q.tag;
+  $("#rList").innerHTML=Q.list().map(function(it){return '<li><b>'+esc(it[0])+'</b>'+esc(it[1])+'</li>'}).join("");
+  $("#rQ").textContent=Q.q;$("#rMsg").textContent="";$("#rMsg").className="rmsg";$("#rNext").hidden=true;
+  var box=$("#rOpts");box.innerHTML="";
+  Q.opts.forEach(function(o,n){
+    var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=o;
+    b.addEventListener("click",function(){
+      if(done)return;
+      if(n===Q.ok){done=true;b.classList.add("good");$("#rMsg").textContent=Q.good;$("#rMsg").className="rmsg good";
+        $$(".opt").forEach(function(x){x.disabled=true});
+        S.bat=Math.min(100,S.bat+4);renderBat();
+        var nx=$("#rNext");nx.hidden=false;nx.textContent=i<QS.length-1?"Avanti":"Apri il regalo";
+        nx.onclick=function(){if(i<QS.length-1){S.q=i+1;save();openQ()}else{S.phase="reveal";S.bat=100;save();$("#modal").hidden=true;toReveal()}};
+        nx.focus();
+      }else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("#rMsg").textContent=Q.bad(n);$("#rMsg").className="rmsg"}
+    });
+    box.appendChild(b);
+  });
+  $("#modal").hidden=false;$(".modal .card").scrollTop=0;
+}
+
+/* ---------- regole (riapribili) ---------- */
+function openRules(){
+  $("#rTag").textContent="Regole";
+  $("#rList").innerHTML=["Una sola persona per riga e una sola per colonna.","Nessuno può stare sugli arredi: tavolino, banchi, cattedra, distributori, ciminiera, aiuole, edificio. Sedie, panchine e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. Non in diagonale.","Al chiuso: aula e corridoio. Solo l'aula ha le finestre. All'aperto: terrazza, cortile e piazzetta.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco svuota la cella."].map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+  $("#rQ").textContent="Chi è in terrazza ha preso il caricabatterie.";$("#rOpts").innerHTML="";$("#rMsg").textContent="";
+  var nx=$("#rNext");nx.hidden=false;nx.textContent="Torna alla piantina";nx.onclick=function(){$("#modal").hidden=true};
+  $("#modal").hidden=false;
+}
+
+/* ---------- rivelazione ---------- */
+function toReveal(){
+  show("reveal");$("#reveal").scrollTop=0;renderBat();
+  var c=$("#confetti");c.innerHTML="";
+  var cols=["#d9452f","#f4a93d","#2d8f95","#fbfcfc","#2f9e76"];
+  for(var n=0;n<26;n++){var d=document.createElement("i");d.style.left=(Math.random()*100)+"%";d.style.background=cols[n%cols.length];d.style.animationDuration=(3+Math.random()*3.5)+"s";d.style.animationDelay=(Math.random()*1.6)+"s";c.appendChild(d)}
+}
+
+/* ---------- avvio ---------- */
+function toPlay(){
+  show("play");
+  if(!$("#board svg"))$("#board").innerHTML=boardSVG();
+  renderAll();renderBat();
+  if(S.phase==="q")setTimeout(openQ,300);
+}
+$("#board").addEventListener("click",function(e){var g=e.target.closest&&e.target.closest(".cell");if(g)tapCell(+g.getAttribute("data-r"),+g.getAttribute("data-c"))});
+$("#board").addEventListener("keydown",function(e){var g=e.target.closest&&e.target.closest(".cell");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapCell(+g.getAttribute("data-r"),+g.getAttribute("data-c"))}});
+$("#picker").addEventListener("click",function(e){var b=e.target.closest(".pk");if(!b)return;S.sel=b.getAttribute("data-k");save();renderPicker()});
+$("#undoBtn").addEventListener("click",undo);
+$("#hintBtn").addEventListener("click",hint);
+$("#checkBtn").addEventListener("click",check);
+$("#noteX").addEventListener("click",hideNote);
+$("#rulesBtn").addEventListener("click",openRules);
+$("#goBtn").addEventListener("click",function(){
+  if(S.phase==="reveal"){toReveal();return}
+  if(S.phase==="intro"){S.phase="play";save()}
+  toPlay();
+});
+function reset(){store.clear();S=fresh();location.reload()}
+$("#resetBtn").addEventListener("click",reset);
+$("#replayBtn").addEventListener("click",reset);
+if(S.phase!=="intro"){$("#resetBtn").hidden=false;$("#goBtn").textContent="Continua"}
+renderBat();
+})();
+</script>
+</body>
+</html>

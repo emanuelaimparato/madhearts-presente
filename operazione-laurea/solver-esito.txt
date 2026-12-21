@@ -1,0 +1,44 @@
+Puzzle: 6x6, 6 persone, 6 indizi
+
+Forza bruta: 60480 piazzamenti validi controllati
+  OK   soluzioni trovate: 1 (deve essere 1)
+  OK   il backtracking della pagina trova la stessa soluzione unica
+
+Soluzione:
+  1  . ##  .  . Ma ## 
+  2 Mn  .  .  . ##  . 
+  3  . ## G   . ##  . 
+  4  . P   . ##  . ## 
+  5 ##  . ## C   . ## 
+  6  . ##  .  .  . R  
+    A  B  C  D  E  F
+  Martina       E1  aula
+  Manu          A2  terrazza
+  la Guida      C3  corridoio
+  il Pizzaiolo  B4  cortile
+  il Custode    D5  cortile
+  la Relatrice  F6  piazzetta
+
+Storia:
+  OK   nella stanza del caricabatterie c'è solo manu
+  OK   dall'alto in basso: Guida (riga 3), Pizzaiolo (4), Custode (5)
+  OK   1/1/2027 è venerdì, 3/1/2027 è domenica
+
+Deduzione passo passo (testo del pulsante Suggerimento):
+  1. Con l'indizio 1, la Relatrice può stare solo in F6. Resta F6.
+  2. Con l'indizio 2, Martina può stare solo in E1 e F2. F2 è sulla riga o sulla colonna della Relatrice. Resta E1.
+  3. Con l'indizio 3, il Custode può stare solo in D5 e D6. D6 è sulla riga o sulla colonna della Relatrice. Resta D5.
+  4. Con l'indizio 4, il Pizzaiolo può stare solo in B4, C4, B5, D5, C6 e D6. B5, D5, C6 e D6 sono sulla riga o sulla colonna del Custode e della Relatrice. Se il Pizzaiolo fosse in C4, per l'indizio 5 la Guida non avrebbe nessuna cella libera. Resta B4.
+  5. Con l'indizio 5, la Guida può stare solo in C3. Resta C3.
+  6. Restano libere solo la riga 2 e la colonna A, e manca solo Manu. Quindi Manu va in A2 (rispetta anche l'indizio 6).
+  OK   si risolve solo con deduzioni, senza tirare a indovinare
+
+Senza ciascun indizio:
+  1. 12 soluzioni  - La Relatrice è seduta su una panchina della piazzetta.
+  2. 2 soluzioni  - Martina è in una stanza con le finestre, accanto alla cattedra.
+  3. 3 soluzioni  - Il Custode è all'aperto, nella stessa colonna della ciminiera.
+  4. ancora unica (indizio di conferma)  - Il Pizzaiolo è nella stessa stanza del Custode.
+  5. 3 soluzioni  - La Guida è al chiuso, nella colonna subito a destra di quella del Pizzaiolo.
+  6. ancora unica (indizio di conferma)  - Manu non è nel corridoio.
+
+ESITO: puzzle valido, soluzione unica e deducibile
