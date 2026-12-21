@@ -1,0 +1,14 @@
+# Sorgenti di Operazione Laurea
+
+Questi file servono a rigenerare `../index.html`. Non servono per giocare.
+
+- `levels.js`: persone, piantine (stanze, oggetti, arredi) dei tre livelli.
+- `core.js`: motore (risolutore, deduzione passo passo, testo dei suggerimenti).
+- `gen2.js`: cerca un set di indizi con soluzione unica.
+  Esempio: `node gen2.js 2 100 > best2.json` (livello 3, 100 tentativi).
+- `best0/1/2.json`: soluzione e indizi scelti per ogni livello.
+- `build2.js` + `template2.html` (+ `template.html` per la schermata finale):
+  `node build2.js ../index.html`
+- `e2e2.js`: prova con Playwright su 390x700, salva screenshot in `shots/`.
+
+Dopo ogni modifica: `node ../solver.js` deve dire che tutti i livelli hanno soluzione unica.

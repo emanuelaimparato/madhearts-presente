@@ -28,3 +28,4 @@ web/audio/*.m4a
 
 # macOS
 .DS_Store
+sorgenti/shots/

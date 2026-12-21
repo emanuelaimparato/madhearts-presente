@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Operazione Laurea</title>
-<meta name="claude:search" content="Gioco logico per telefono in stile Murdoku: una piantina vista dall'alto divisa in stanze, sei personaggi da piazzare su una griglia 6x6 usando indizi testuali. Una persona per riga e per colonna, suggerimenti che spiegano il passo logico, un verbale finale con tre domande e una schermata regalo. Stile piatto, carta e inchiostro.">
+<meta name="claude:search" content="Gioco logico per telefono in stile Murdoku su tre livelli: piantine viste dall'alto di un campus universitario, divise in stanze, con persone da piazzare su griglie 6x6, 7x7 e 8x8 usando indizi testuali. Una persona per riga e per colonna, suggerimenti che spiegano il passo logico, una domanda alla fine di ogni livello e una schermata regalo. Stile piatto, carta e inchiostro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Piantina della sede, carta e inchiostro. Una schermata alla volta. */
 :root{
   --ink:#16233a; --glass:#2d8f95; --tomato:#d9452f; --sun:#f4a93d; --ok:#2f9e76; --paper:#e8eeef; --card:#fbfcfc;
   --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
@@ -43,36 +42,33 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 
 <section id="intro" class="screen on" aria-label="Inizio">
 <style>
-#intro{padding:max(22px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));overflow-y:auto;gap:22px}
-#intro .top{display:flex;flex-direction:column;gap:6px}
-#intro .big{font-family:var(--display);font-weight:800;font-size:clamp(96px,32vw,150px);line-height:.85;color:var(--tomato);letter-spacing:-.04em;margin-top:6px}
-#intro .big small{font-size:.42em;letter-spacing:0}
-#intro .meter{height:16px;border:3px solid var(--ink);border-radius:8px;position:relative;margin:8px 0 2px;width:86%}
-#intro .meter::after{content:"";position:absolute;right:-9px;top:3px;width:6px;height:6px;background:var(--ink);border-radius:0 2px 2px 0}
-#intro .meter i{position:absolute;left:0;top:0;bottom:0;width:3%;background:var(--tomato);border-radius:3px}
-#intro .cap{font-size:13px;opacity:.75}
-#intro h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;margin-top:16px;text-wrap:balance}
-#intro .lead{font-size:17px;line-height:1.45;max-width:38ch;margin-top:12px}
+#intro{padding:max(22px,env(safe-area-inset-top)) 22px 0;overflow-y:auto;gap:18px}
+#intro .top{display:flex;flex-direction:column;gap:8px}
+#intro .art{border-radius:18px;overflow:hidden;background:#dfe6e4;aspect-ratio:16/10}
+#intro .art svg{width:100%;height:100%;display:block}
+#intro h1{font-family:var(--display);font-weight:800;font-size:clamp(36px,11vw,48px);line-height:1;margin-top:6px;text-wrap:balance}
+#intro .lead{font-size:17px;line-height:1.45;max-width:38ch}
+#intro .lv{display:flex;flex-direction:column;gap:6px;list-style:none;padding:0}
+#intro .lv li{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+#intro .lv b{font-family:var(--mono);font-size:12px;background:var(--ink);color:#fff;border-radius:6px;padding:3px 6px;flex:none}
+#intro .lv li.ok b{background:var(--ok)}
+#intro .cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}
+#intro .cast div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600}
 #intro .box{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-#intro .bottom{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:auto;position:sticky;bottom:calc(-1 * max(22px,env(safe-area-inset-bottom)));background:var(--paper);padding:12px 0 max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 14px var(--paper)}
+#intro .bottom{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:auto;position:sticky;bottom:0;background:var(--paper);padding:12px 0 max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 14px var(--paper)}
 #intro .again{background:none;border:0;text-decoration:underline;font-size:14px;padding:4px 0;color:var(--ink);opacity:.7}
 </style>
 <div class="top">
   <p class="mono">San Giovanni a Teduccio · Ingegneria Biomedica</p>
-  <div class="big" aria-label="3 per cento">3<small>%</small></div>
-  <div class="meter" aria-hidden="true"><i></i></div>
-  <p class="cap">Batteria di Martina, il giorno della laurea.</p>
+  <div class="art" id="introArt" aria-hidden="true"></div>
   <h1>Operazione Laurea</h1>
-  <p class="lead">Il caricabatterie era sul tavolino della terrazza. Adesso non c'è più. Nella sede ci sono sei persone: mettile al loro posto sulla piantina usando gli indizi. Chi è in terrazza l'ha preso.</p>
+  <p class="lead">Tre piantine della sede, viste dall'alto. In ognuna ci sono delle persone da rimettere al loro posto, un oggetto lasciato in giro e una domanda: chi è nella stanza dell'oggetto?</p>
 </div>
+<div class="cast" id="cast" aria-label="Le persone"></div>
+<ul class="lv" id="lvList"></ul>
 <div class="box">
   <p class="mono" style="color:var(--tomato)">Regole</p>
-  <ul class="rules">
-    <li>Una sola persona per riga e una sola per colonna.</li>
-    <li>Nessuno può stare sugli arredi: tavolino, banchi, cattedra, distributori, ciminiera, aiuole, edificio. Sedie, panchine e sdraio invece sì.</li>
-    <li>"Accanto" vuol dire sopra, sotto, a destra o a sinistra. Non in diagonale.</li>
-    <li>Scegli una persona, poi tocca una cella: vuota, ✕, persona.</li>
-  </ul>
+  <ul class="rules" id="rulesIntro"></ul>
 </div>
 <div class="bottom">
   <button class="btn sun" id="goBtn">Inizia</button>
@@ -84,36 +80,39 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 <style>
 #play{background:var(--paper)}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ink);color:#fff;min-height:54px;flex:none}
-.hud .lvl{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.1}
-.hud .right{display:flex;align-items:center;gap:10px}
-.hud .q{background:none;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:9px;padding:4px 10px;font-size:13px;font-weight:700;min-height:32px}
-.bat{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;flex:none}
-.bat-body{width:46px;height:20px;border:2px solid #fff;border-radius:5px;position:relative;padding:2px}
-.bat-body::after{content:"";position:absolute;right:-6px;top:5px;width:3px;height:6px;background:#fff;border-radius:0 2px 2px 0}
-.bat-body i{display:block;height:100%;width:3%;background:var(--tomato);border-radius:2px;transition:width .5s,background .5s}
-.main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 8px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-#board{width:100%;max-width:440px;margin:0 auto;aspect-ratio:1/1}
+.hud .lvl{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hud .lvl small{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.hud .lvl b{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.1}
+.hud .right{display:flex;align-items:center;gap:10px;flex:none}
+.hud .q{background:none;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:9px;padding:4px 10px;font-size:13px;font-weight:700;min-height:34px}
+.dots{display:flex;gap:5px}
+.dots i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;display:block}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}
+.dots i.cur{background:#fff}
+.main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 6px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#board{width:100%;max-width:460px;margin:0 auto;aspect-ratio:1/1}
 #board svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .cell{cursor:pointer}
 .cell rect.hit{fill:rgba(255,255,255,0)}
 .cell:hover rect.hit{fill:rgba(255,255,255,.18)}
 .tok{animation:pop .22s ease-out;transform-box:fill-box;transform-origin:center}
-.picker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pk{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #c7d2d4;border-radius:12px;padding:6px 8px;min-height:46px;text-align:left;font-size:14px;font-weight:700;line-height:1.1}
-.pk .dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-family:var(--mono)}
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 2px}
+.pk{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #c7d2d4;border-radius:12px;padding:5px 6px;min-height:46px;text-align:left;font-size:13.5px;font-weight:700;line-height:1.1}
+.pk .dot{flex:none;width:30px;height:30px;border-radius:50%;display:block}
+.pk .dot svg{display:block}
+.pk .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pk.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;background:#f3f6f6}
 .pk.done .dot{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ok)}
-.pk .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tools{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+.tools{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;padding:0 2px}
 .tool{background:#fff;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px;min-height:46px}
 .tool.main-btn{background:var(--tomato);border-color:var(--tomato);color:#fff}
 .tool:disabled{opacity:.45}
-.note{background:var(--card);border-left:6px solid var(--sun);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.42;position:relative}
+.note{background:var(--card);border-left:6px solid var(--sun);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.42;position:relative;margin:0 2px}
 .note.bad{border-left-color:var(--tomato)}
 .note.good{border-left-color:var(--ok)}
 .note .x{position:absolute;right:6px;top:4px;background:none;border:0;font-size:20px;line-height:1;padding:6px 8px;opacity:.6}
 .note p{padding-right:22px}
-.clues{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.clues{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:0 2px}
 .clues ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:7px;counter-reset:c}
 .clues li{counter-increment:c;display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.38}
 .clues li::before{content:counter(c);flex:none;width:24px;height:24px;border-radius:50%;background:#e3eaeb;font-family:var(--mono);font-size:12px;display:grid;place-items:center;margin-top:1px}
@@ -121,9 +120,8 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 .clues li.no::before{background:var(--tomato);color:#fff}
 .clues .tip{font-size:13px;opacity:.7;line-height:1.35}
 </style>
-<header class="hud"><span class="lvl">La sede, vista dall'alto</span>
-  <div class="right"><button class="q" id="rulesBtn" aria-label="Regole">Regole</button>
-  <div class="bat" role="img" aria-label="Livello batteria"><div class="bat-body"><i class="batFill"></i></div><b class="batPct">3%</b></div></div>
+<header class="hud"><div class="lvl"><small id="lvNum"></small><b id="lvTitle"></b></div>
+  <div class="right"><div class="dots" id="dots" aria-hidden="true"></div><button class="q" id="rulesBtn">Regole</button></div>
 </header>
 <div class="main" id="main">
   <div id="board"></div>
@@ -137,7 +135,7 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
   <div class="clues">
     <p class="mono" style="color:var(--tomato)">Indizi</p>
     <ol id="clueList"></ol>
-    <p class="tip">Un indizio diventa verde quando le persone che nomina sono sulla piantina e lo rispettano; rosso se non lo rispettano.</p>
+    <p class="tip">Un indizio diventa verde quando le persone che nomina sono sulla piantina e lo rispettano, rosso se non lo rispettano.</p>
   </div>
 </div>
 </section>
@@ -149,10 +147,9 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 .modal .tag{color:var(--tomato)}
 .rep{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.38}
 .rep li{background:#eef3f3;border-radius:10px;padding:8px 10px}
-.rep li b{display:block;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
 .modal h2{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1;text-wrap:balance;margin-top:2px}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{text-align:left;background:#fff;border:2px solid #b9c7ca;border-radius:12px;padding:13px 14px;font-weight:600;font-size:16px;min-height:48px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:2px solid #b9c7ca;border-radius:12px;padding:12px 12px;font-weight:600;font-size:16px;min-height:48px}
 .opt.bad{border-color:var(--tomato);background:#fdeceb;animation:shake .4s}
 .opt.good{border-color:var(--ok);background:#dff3ea}
 .rmsg{font-size:15px;line-height:1.4;min-height:1.4em}
@@ -250,6 +247,8 @@ function binaryOK(P,k,a,b){
     case "dabove":return a[0]===b[0]-1;
     case "left":return a[1]<b[1];
     case "dleft":return a[1]===b[1]-1;
+    case "diag":return Math.abs(a[0]-b[0])===1&&Math.abs(a[1]-b[1])===1;
+    case "below":return a[0]>b[0];
   }return false}
 function flat(clues){var a=[];clues.forEach(function(c,i){c.f.forEach(function(k){var o={};for(var x in k)o[x]=k[x];o.ci=i;a.push(o)})});return a}
 function predOK(P,k,pos){if(!pos[k.p]||(!UNARY[k.k]&&!pos[k.q]))return null;return UNARY[k.k]?unaryOK(P,k,pos[k.p]):binaryOK(P,k,pos[k.p],pos[k.q])}
@@ -332,344 +331,1204 @@ function explain(P,step,clues){
   }
   var bc=baseCells(P,F,id,pl),nums=bc.used.map(function(i){return i+1});
   if(occ.length===P.people.length-1)
-    return "Restano libere solo la riga "+(step.cell[0]+1)+" e la colonna "+L(step.cell[1])+", e manca solo "+who[id]+". Quindi "+who[id]+" va in "+target+(nums.length?" (rispetta anche l'indizio "+list(nums)+").":".");
+    return "Restano libere solo la riga "+(step.cell[0]+1)+" e la colonna "+L(step.cell[1])+", e manca solo "+who[id]+". Quindi "+who[id]+" va in "+target+(nums.length?" (rispetta anche "+(nums.length>1?"gli indizi ":"l'indizio ")+list(nums)+").":".");
   if(nums.length)s+=(nums.length>1?"Con gli indizi ":"Con l'indizio ")+list(nums)+", "+who[id]+" può stare solo in "+(bc.base.length<=8?list(bc.base.map(nm)):"una parte della piantina")+". ";
   else s+=cap(who[id])+" non ha indizi diretti. ";
   var gone=bc.base.filter(function(cl){return bc.U.indexOf(cl)<0});
   if(gone.length&&gone.length<=6){var bl=[];gone.forEach(function(cl){occ.forEach(function(o){if((pl[o][0]===cl[0]||pl[o][1]===cl[1])&&bl.indexOf(di[o])<0)bl.push(di[o])})});
     s+=list(gone.map(nm))+(gone.length>1?" sono":" è")+" sulla riga o sulla colonna "+list(bl)+". "}
   else if(gone.length)s+="Togli le righe e le colonne già occupate. ";
-  bc.U.forEach(function(u){if(u[0]===step.cell[0]&&u[1]===step.cell[1])return;
+  function eq(x,y){return x[0]===y[0]&&x[1]===y[1]}
+  function where(cs){if(cs.length===1)return "in "+nm(cs[0]);
+    if(cs.every(function(c){return c[1]===cs[0][1]}))return "nella colonna "+L(cs[0][1])+" ("+list(cs.map(nm))+")";
+    if(cs.every(function(c){return c[0]===cs[0][0]}))return "nella riga "+(cs[0][0]+1)+" ("+list(cs.map(nm))+")";
+    return cs.length<=6?"in "+list(cs.map(nm)):"in "+cs.length+" celle"}
+  var cur=bc.U.slice();
+  // catene: un'altra persona con poche celle possibili restringe questa
+  F.forEach(function(k){if(UNARY[k.k]||(k.p!==id&&k.q!==id)||cur.length<2)return;var o=k.p===id?k.q:k.p;if(pl[o])return;
+    var bo=baseCells(P,F,o,pl);if(bo.U.length>4||!bo.U.length)return;
+    var allowed=cur.filter(function(cl){return bo.U.some(function(b){return b[0]!==cl[0]&&b[1]!==cl[1]&&(k.p===id?binaryOK(P,k,cl,b):binaryOK(P,k,b,cl))})});
+    if(allowed.length<cur.length&&allowed.length){
+      s+=(bo.used.length?"Per "+(bo.used.length>1?"gli indizi ":"l'indizio ")+list(bo.used.map(function(i){return i+1}))+", ":"")+who[o]+" può stare solo "+where(bo.U)+". Quindi, per l'indizio "+(k.ci+1)+", "+who[id]+" può stare solo "+where(allowed)+". ";
+      cur=allowed}});
+  var rest=cur.filter(function(u){return !eq(u,step.cell)});
+  if(rest.length&&rest.length<=5)rest.forEach(function(u){
     var why=null;
     F.some(function(k){if(UNARY[k.k]||(k.p!==id&&k.q!==id))return false;var o=k.p===id?k.q:k.p;if(pl[o])return false;
       var pl2={};for(var x in pl)pl2[x]=pl[x];pl2[id]=u;
-      var ok=baseCells(P,F,o,pl2).U.length>0;
-      if(!ok){why="se "+who[id]+" fosse in "+nm(u)+", per l'indizio "+(k.ci+1)+" "+who[o]+" non avrebbe nessuna cella libera";return true}return false});
-    s+=why?cap(why)+". ":"In "+nm(u)+" non regge con gli altri indizi. ";
+      if(!baseCells(P,F,o,pl2).U.length){why="Se "+who[id]+" fosse in "+nm(u)+", per l'indizio "+(k.ci+1)+" "+who[o]+" non avrebbe nessuna cella libera";return true}return false});
+    s+=why?why+". ":nm(u)+" invece non regge con gli altri indizi. ";
   });
+  else if(rest.length)s+="Prova le altre celle una per una: in ognuna qualcun altro, per i suoi indizi, resterebbe senza posto. ";
   s+="Resta "+target+".";
   return cap(s);
 }
-return {cap:cap,nm:nm,L:L,roomAt:roomAt,objAt:objAt,featAt:featAt,free:free,cells:cells,solve:solve,deduce:deduce,explain:explain,clueState:clueState};
+return {baseCells:baseCells,flat:flat,cap:cap,nm:nm,L:L,roomAt:roomAt,objAt:objAt,featAt:featAt,free:free,cells:cells,solve:solve,deduce:deduce,explain:explain,clueState:clueState};
 })();
 
-/* ===== Il puzzle =====
-   rooms: una stringa per riga, una lettera per cella (T terrazza, A aula, K corridoio, G cortile, P piazzetta)
-   objects: arredi su cui non si può stare; features: si può stare sopra
-   clues: testo mostrato + condizioni verificate dal motore (vedi in cima a questo script) */
-var PUZZLE={N:6,
- rooms:["TTTAAA","TTTAAA","KKKAAA","KGGGPP","KGGGPP","KGGGPP"],
- roomInfo:{T:{n:"terrazza",in:false},A:{n:"aula",in:true,win:true},K:{n:"corridoio",in:true,win:false},G:{n:"cortile",in:false},P:{n:"piazzetta",in:false}},
- objects:{"0,1":"tavolino","1,4":"banco","2,4":"banco","0,5":"cattedra","2,1":"distributore","4,0":"distributore","3,3":"ciminiera","4,2":"aiuola","5,1":"aiuola","3,5":"edificio","4,5":"edificio"},
- features:{"1,3":"sedia","2,3":"sedia","5,3":"panchina","5,5":"panchina","1,0":"sdraio"},
- people:[
-  {k:"martina",n:"Martina",a:"a Martina",d:"di Martina",i:"Ma",c:"#d9452f"},
-  {k:"manu",n:"Manu",a:"a Manu",d:"di Manu",i:"Mn",c:"#16233a"},
-  {k:"guida",n:"la Guida",a:"alla Guida",d:"della Guida",i:"G",c:"#2d8f95"},
-  {k:"pizzaiolo",n:"il Pizzaiolo",a:"al Pizzaiolo",d:"del Pizzaiolo",i:"P",c:"#c07a12"},
-  {k:"custode",n:"il Custode",a:"al Custode",d:"del Custode",i:"C",c:"#6b4fa0"},
-  {k:"relatrice",n:"la Relatrice",a:"alla Relatrice",d:"della Relatrice",i:"R",c:"#2f8a5e"}],
- clues:[
-  {t:"La Relatrice è seduta su una panchina della piazzetta.",f:[{k:"on",p:"relatrice",f:"panchina"},{k:"room",p:"relatrice",r:"P"}]},
-  {t:"Martina è in una stanza con le finestre, accanto alla cattedra.",f:[{k:"windows",p:"martina",v:true},{k:"adj",p:"martina",o:"cattedra"}]},
-  {t:"Il Custode è all'aperto, nella stessa colonna della ciminiera.",f:[{k:"indoor",p:"custode",v:false},{k:"col",p:"custode",o:"ciminiera"}]},
-  {t:"Il Pizzaiolo è nella stessa stanza del Custode.",f:[{k:"same",p:"pizzaiolo",q:"custode"}]},
-  {t:"La Guida è al chiuso, nella colonna subito a destra di quella del Pizzaiolo.",f:[{k:"indoor",p:"guida",v:true},{k:"dleft",p:"pizzaiolo",q:"guida"}]},
-  {t:"Manu non è nel corridoio.",f:[{k:"notroom",p:"manu",r:"K"}]}
- ],
- keyRoom:"T", culprit:"manu"
-};
+/* ===== I livelli =====
+   rooms: una stringa per riga, una lettera per cella; roomInfo: nome, al chiuso (in), finestre (win), stile del pavimento (s)
+   objects: arredi su cui non si può stare; features: si può stare sopra (sedie, panche, sdraio)
+   clues: testo mostrato (t) + condizioni verificate dal motore (f), vedi in cima a questo script
+   key: stanza dell'oggetto; chi ci sta (da solo) è la risposta alla domanda del livello */
+var LEVELS=[
+ {
+  "id": "cortile",
+  "title": "Il cortile",
+  "N": 6,
+  "rooms": [
+   "PPPBBB",
+   "PPZZBB",
+   "ZZZZGG",
+   "VVZZGG",
+   "VVZZZG",
+   "VVVZZZ"
+  ],
+  "roomInfo": {
+   "P": {
+    "n": "ingresso",
+    "in": true,
+    "at": "all'ingresso",
+    "s": "portico",
+    "lab": [
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": "pedana",
+    "in": false,
+    "at": "sulla pedana di legno",
+    "s": "legno",
+    "lab": [
+     1,
+     4
+    ]
+   },
+   "Z": {
+    "n": "piazza",
+    "in": false,
+    "at": "in piazza",
+    "s": "piazza",
+    "lab": [
+     1,
+     2
+    ]
+   },
+   "G": {
+    "n": "grigliati",
+    "in": false,
+    "at": "sui grigliati",
+    "s": "griglia",
+    "lab": [
+     2,
+     4
+    ]
+   },
+   "V": {
+    "n": "prato",
+    "in": false,
+    "at": "sul prato",
+    "s": "prato",
+    "lab": [
+     3,
+     0
+    ]
+   }
+  },
+  "objects": {
+   "1,1": "colonna",
+   "0,2": "cestino",
+   "0,4": "scatola",
+   "2,2": "ciminiera",
+   "4,3": "albero",
+   "2,0": "lampione",
+   "3,1": "siepe",
+   "5,1": "siepe",
+   "3,4": "tavolo"
+  },
+  "features": {
+   "1,0": "panca",
+   "5,4": "panca"
+  },
+  "people": [
+   {
+    "k": "martina",
+    "n": "Martina",
+    "a": "a Martina",
+    "d": "di Martina",
+    "i": "Ma",
+    "c": "#d9452f"
+   },
+   {
+    "k": "manu",
+    "n": "Manu",
+    "a": "a Manu",
+    "d": "di Manu",
+    "i": "Mn",
+    "c": "#16233a"
+   },
+   {
+    "k": "andrea",
+    "n": "Andrea",
+    "a": "ad Andrea",
+    "d": "di Andrea",
+    "i": "An",
+    "c": "#2d8f95"
+   },
+   {
+    "k": "camilla",
+    "n": "Camilla",
+    "a": "a Camilla",
+    "d": "di Camilla",
+    "i": "Cm",
+    "c": "#b0498f"
+   },
+   {
+    "k": "gigione",
+    "n": "Gigione",
+    "a": "a Gigione",
+    "d": "di Gigione",
+    "i": "Gg",
+    "c": "#c07a12"
+   },
+   {
+    "k": "matteo",
+    "n": "Matteo",
+    "a": "a Matteo",
+    "d": "di Matteo",
+    "i": "Mt",
+    "c": "#2f6bb3"
+   }
+  ],
+  "key": "B",
+  "inWord": [
+   "al coperto",
+   "all'aperto"
+  ],
+  "clues": [
+   {
+    "t": "Manu e Gigione sono in due celle vicine in diagonale.",
+    "f": [
+     {
+      "k": "diag",
+      "p": "manu",
+      "q": "gigione"
+     }
+    ]
+   },
+   {
+    "t": "Manu è nella colonna subito a sinistra di quella di Martina.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "manu",
+      "q": "martina"
+     }
+    ]
+   },
+   {
+    "t": "Martina è più in alto di Manu.",
+    "f": [
+     {
+      "k": "above",
+      "p": "martina",
+      "q": "manu"
+     }
+    ]
+   },
+   {
+    "t": "Andrea è nella stessa riga di un cestino.",
+    "f": [
+     {
+      "k": "row",
+      "p": "andrea",
+      "o": "cestino"
+     }
+    ]
+   },
+   {
+    "t": "Camilla non è sul prato ed è nella stessa colonna del lampione.",
+    "f": [
+     {
+      "k": "notroom",
+      "p": "camilla",
+      "r": "V"
+     },
+     {
+      "k": "col",
+      "p": "camilla",
+      "o": "lampione"
+     }
+    ]
+   },
+   {
+    "t": "Matteo è più in alto di Gigione.",
+    "f": [
+     {
+      "k": "above",
+      "p": "matteo",
+      "q": "gigione"
+     }
+    ]
+   },
+   {
+    "t": "Camilla è nella colonna subito a sinistra di quella di Gigione.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "camilla",
+      "q": "gigione"
+     }
+    ]
+   }
+  ],
+  "objNames": {
+   "colonna": "un pilastro",
+   "cestino": "un cestino",
+   "scatola": "la scatola con il gattino",
+   "ciminiera": "la ciminiera della Cirio",
+   "albero": "un'aiuola con un albero",
+   "lampione": "un lampione",
+   "siepe": "una siepe",
+   "tavolo": "il tavolo blu"
+  },
+  "extra": "<rect x=\"202\" y=\"22\" width=\"176\" height=\"13\" fill=\"#2b3f9a\"/><text x=\"290\" y=\"31.5\" text-anchor=\"middle\" font-family=\"DM Mono,monospace\" font-size=\"8.2\" fill=\"#fff\" letter-spacing=\".6\">ALLA FONTE DELLE SCIENZE</text><path d=\"M22 22H198\" stroke=\"#4b5257\" stroke-width=\"7\"/>",
+  "keyText": "Sulla pedana di legno, davanti all'edificio blu, c'è una scatola di cartone. Dentro c'è un gattino.",
+  "question": "Chi è sulla pedana con il gattino?",
+  "answer": "Sulla pedana c'è solo {x}.",
+  "intro": "Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati e la pedana davanti all'edificio blu. Sei persone da rimettere al loro posto.",
+  "rulesExtra": [
+   "Al coperto c'è solo l'ingresso, sotto il portale. Il resto è all'aperto."
+  ]
+ },
+ {
+  "id": "primo",
+  "title": "Il primo piano",
+  "N": 7,
+  "rooms": [
+   "AAAASSS",
+   "AAAASSS",
+   "AAAAKSS",
+   "KKKKKKK",
+   "WWKEEKK",
+   "WWKEEKK",
+   "WWKKKKK"
+  ],
+  "roomInfo": {
+   "A": {
+    "n": "aula",
+    "in": true,
+    "win": true,
+    "at": "in aula",
+    "s": "aula",
+    "lab": [
+     0,
+     0
+    ]
+   },
+   "S": {
+    "n": "sala verde",
+    "in": true,
+    "at": "nella sala verde",
+    "s": "verde",
+    "lab": [
+     0,
+     4
+    ]
+   },
+   "K": {
+    "n": "corridoio",
+    "in": true,
+    "at": "in corridoio",
+    "s": "corridoio",
+    "lab": [
+     3,
+     3
+    ]
+   },
+   "E": {
+    "n": "ascensori",
+    "in": true,
+    "at": "davanti agli ascensori",
+    "s": "acciaio",
+    "lab": [
+     4,
+     3
+    ]
+   },
+   "W": {
+    "n": "bagni",
+    "in": true,
+    "at": "in bagno",
+    "s": "bagno",
+    "lab": [
+     4,
+     0
+    ]
+   }
+  },
+  "objects": {
+   "1,1": "banco",
+   "1,2": "banco",
+   "0,6": "cestino",
+   "1,5": "tavolino",
+   "3,1": "distributore",
+   "3,2": "distributore",
+   "3,5": "colonna",
+   "6,3": "colonna",
+   "6,0": "lavandino"
+  },
+  "features": {
+   "0,2": "sedia",
+   "2,1": "sedia",
+   "2,6": "poltrona"
+  },
+  "people": [
+   {
+    "k": "martina",
+    "n": "Martina",
+    "a": "a Martina",
+    "d": "di Martina",
+    "i": "Ma",
+    "c": "#d9452f"
+   },
+   {
+    "k": "manu",
+    "n": "Manu",
+    "a": "a Manu",
+    "d": "di Manu",
+    "i": "Mn",
+    "c": "#16233a"
+   },
+   {
+    "k": "matteo",
+    "n": "Matteo",
+    "a": "a Matteo",
+    "d": "di Matteo",
+    "i": "Mt",
+    "c": "#2f6bb3"
+   },
+   {
+    "k": "serena",
+    "n": "Serena",
+    "a": "a Serena",
+    "d": "di Serena",
+    "i": "Se",
+    "c": "#2f8a5e"
+   },
+   {
+    "k": "carmine",
+    "n": "Carmine",
+    "a": "a Carmine",
+    "d": "di Carmine",
+    "i": "Ca",
+    "c": "#8a5a2b"
+   },
+   {
+    "k": "conny",
+    "n": "Conny",
+    "a": "a Conny",
+    "d": "di Conny",
+    "i": "Co",
+    "c": "#e0663a"
+   },
+   {
+    "k": "angelo",
+    "n": "Angelo",
+    "a": "ad Angelo",
+    "d": "di Angelo",
+    "i": "Ag",
+    "c": "#4d5d6c"
+   }
+  ],
+  "key": "S",
+  "inWord": null,
+  "clues": [
+   {
+    "t": "Angelo è accanto a un banco.",
+    "f": [
+     {
+      "k": "adj",
+      "p": "angelo",
+      "o": "banco"
+     }
+    ]
+   },
+   {
+    "t": "Conny è in una stanza senza finestre.",
+    "f": [
+     {
+      "k": "windows",
+      "p": "conny",
+      "v": false
+     }
+    ]
+   },
+   {
+    "t": "Conny è più in alto di Angelo.",
+    "f": [
+     {
+      "k": "above",
+      "p": "conny",
+      "q": "angelo"
+     }
+    ]
+   },
+   {
+    "t": "Angelo è nella stessa stanza di Matteo.",
+    "f": [
+     {
+      "k": "same",
+      "p": "angelo",
+      "q": "matteo"
+     }
+    ]
+   },
+   {
+    "t": "Martina è nella stessa colonna di un cestino.",
+    "f": [
+     {
+      "k": "col",
+      "p": "martina",
+      "o": "cestino"
+     }
+    ]
+   },
+   {
+    "t": "Serena è più a sinistra di Manu.",
+    "f": [
+     {
+      "k": "left",
+      "p": "serena",
+      "q": "manu"
+     }
+    ]
+   },
+   {
+    "t": "Angelo è nella colonna subito a sinistra di quella di Serena.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "angelo",
+      "q": "serena"
+     }
+    ]
+   },
+   {
+    "t": "Serena è nella riga subito sopra quella di Manu.",
+    "f": [
+     {
+      "k": "dabove",
+      "p": "serena",
+      "q": "manu"
+     }
+    ]
+   },
+   {
+    "t": "Conny è nella colonna subito a sinistra di quella di Carmine.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "conny",
+      "q": "carmine"
+     }
+    ]
+   },
+   {
+    "t": "Martina è nella stessa stanza di Carmine.",
+    "f": [
+     {
+      "k": "same",
+      "p": "martina",
+      "q": "carmine"
+     }
+    ]
+   },
+   {
+    "t": "Serena è nella colonna subito a sinistra di quella di Matteo.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "serena",
+      "q": "matteo"
+     }
+    ]
+   }
+  ],
+  "objNames": {
+   "banco": "un banco",
+   "cestino": "un cestino",
+   "tavolino": "il tavolino con il caffè",
+   "distributore": "un distributore",
+   "colonna": "un pilastro",
+   "lavandino": "un lavandino"
+  },
+  "windows": [
+   "M28 20H252",
+   "M20 28V192"
+  ],
+  "walls": [
+   {
+    "c": "#2fa560",
+    "w": 6,
+    "d": "M264 24H436V196H324V136H264Z"
+   },
+   {
+    "c": "#3fbf5a",
+    "w": 5,
+    "d": "M25 266V434"
+   },
+   {
+    "c": "#7cc242",
+    "w": 4,
+    "d": "M315 268V372"
+   }
+  ],
+  "keyArt": "caffe",
+  "keyCell": "1,5",
+  "keyText": "Sul tavolino della sala verde c'è un caffè del distributore, ancora caldo.",
+  "question": "Di chi è il caffè?",
+  "answer": "Nella sala verde c'è solo {x}: il caffè è suo.",
+  "intro": "Il primo piano: l'aula con le finestre a nastro, il corridoio con i distributori, gli ascensori, i bagni e la sala verde. Sette persone.",
+  "rulesExtra": [
+   "Qui è tutto al chiuso. Solo l'aula ha le finestre."
+  ]
+ },
+ {
+  "id": "ultimo",
+  "title": "L'ultimo piano",
+  "N": 8,
+  "rooms": [
+   "RRRAAAAA",
+   "RRRAAAAA",
+   "KKKAAAAA",
+   "KEKKKKGG",
+   "KEKTTKGG",
+   "KKKTTKGG",
+   "TTTTTKKK",
+   "TTTTTKKK"
+  ],
+  "roomInfo": {
+   "R": {
+    "n": "balconcino rosso",
+    "in": false,
+    "at": "sul balconcino rosso",
+    "s": "scuro",
+    "lab": [
+     0,
+     0
+    ]
+   },
+   "A": {
+    "n": "aula",
+    "in": true,
+    "win": true,
+    "at": "in aula",
+    "s": "aula",
+    "lab": [
+     0,
+     3
+    ]
+   },
+   "K": {
+    "n": "corridoio",
+    "in": true,
+    "at": "in corridoio",
+    "s": "corridoio",
+    "lab": [
+     2,
+     1
+    ]
+   },
+   "E": {
+    "n": "ascensore",
+    "in": true,
+    "at": "in ascensore",
+    "s": "acciaio",
+    "lab": [
+     3,
+     1
+    ]
+   },
+   "G": {
+    "n": "balconcino giallo",
+    "in": false,
+    "at": "sul balconcino giallo",
+    "s": "scuro",
+    "lab": [
+     3,
+     6
+    ]
+   },
+   "T": {
+    "n": "terrazza",
+    "in": false,
+    "at": "in terrazza",
+    "s": "tetto",
+    "lab": [
+     6,
+     0
+    ]
+   }
+  },
+  "objects": {
+   "0,2": "cestino",
+   "1,4": "banco",
+   "1,5": "banco",
+   "1,6": "banco",
+   "0,7": "cattedra",
+   "2,0": "distributore",
+   "5,1": "colonna",
+   "6,1": "condotto",
+   "7,3": "condotto",
+   "4,4": "impianto",
+   "3,7": "tavolino",
+   "6,6": "colonna"
+  },
+  "features": {
+   "1,1": "sedia",
+   "4,7": "sedia",
+   "0,4": "sedia",
+   "7,0": "sdraio"
+  },
+  "people": [
+   {
+    "k": "martina",
+    "n": "Martina",
+    "a": "a Martina",
+    "d": "di Martina",
+    "i": "Ma",
+    "c": "#d9452f"
+   },
+   {
+    "k": "manu",
+    "n": "Manu",
+    "a": "a Manu",
+    "d": "di Manu",
+    "i": "Mn",
+    "c": "#16233a"
+   },
+   {
+    "k": "cristina",
+    "n": "Cristina",
+    "a": "a Cristina",
+    "d": "di Cristina",
+    "i": "Cr",
+    "c": "#a83a4a"
+   },
+   {
+    "k": "camilla",
+    "n": "Camilla",
+    "a": "a Camilla",
+    "d": "di Camilla",
+    "i": "Cm",
+    "c": "#b0498f"
+   },
+   {
+    "k": "serena",
+    "n": "Serena",
+    "a": "a Serena",
+    "d": "di Serena",
+    "i": "Se",
+    "c": "#2f8a5e"
+   },
+   {
+    "k": "carmine",
+    "n": "Carmine",
+    "a": "a Carmine",
+    "d": "di Carmine",
+    "i": "Ca",
+    "c": "#8a5a2b"
+   },
+   {
+    "k": "angelo",
+    "n": "Angelo",
+    "a": "ad Angelo",
+    "d": "di Angelo",
+    "i": "Ag",
+    "c": "#4d5d6c"
+   },
+   {
+    "k": "gigione",
+    "n": "Gigione",
+    "a": "a Gigione",
+    "d": "di Gigione",
+    "i": "Gg",
+    "c": "#c07a12"
+   }
+  ],
+  "key": "G",
+  "inWord": [
+   "al chiuso",
+   "all'aperto"
+  ],
+  "clues": [
+   {
+    "t": "Serena è accanto a un condotto dell'aria.",
+    "f": [
+     {
+      "k": "adj",
+      "p": "serena",
+      "o": "condotto"
+     }
+    ]
+   },
+   {
+    "t": "Martina è nella colonna subito a sinistra di quella di Serena.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "martina",
+      "q": "serena"
+     }
+    ]
+   },
+   {
+    "t": "Carmine e Martina sono in stanze diverse.",
+    "f": [
+     {
+      "k": "diff",
+      "p": "carmine",
+      "q": "martina"
+     }
+    ]
+   },
+   {
+    "t": "Martina è nella riga subito sopra quella di Carmine.",
+    "f": [
+     {
+      "k": "dabove",
+      "p": "martina",
+      "q": "carmine"
+     }
+    ]
+   },
+   {
+    "t": "Gigione è nella stessa riga di un pilastro.",
+    "f": [
+     {
+      "k": "row",
+      "p": "gigione",
+      "o": "colonna"
+     }
+    ]
+   },
+   {
+    "t": "Carmine è nella colonna subito a sinistra di quella di Gigione.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "carmine",
+      "q": "gigione"
+     }
+    ]
+   },
+   {
+    "t": "Gigione è nella colonna subito a sinistra di quella di Angelo.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "gigione",
+      "q": "angelo"
+     }
+    ]
+   },
+   {
+    "t": "Manu è accanto a un banco.",
+    "f": [
+     {
+      "k": "adj",
+      "p": "manu",
+      "o": "banco"
+     }
+    ]
+   },
+   {
+    "t": "Manu è più a sinistra di Angelo.",
+    "f": [
+     {
+      "k": "left",
+      "p": "manu",
+      "q": "angelo"
+     }
+    ]
+   },
+   {
+    "t": "Manu è nella riga subito sopra quella di Angelo.",
+    "f": [
+     {
+      "k": "dabove",
+      "p": "manu",
+      "q": "angelo"
+     }
+    ]
+   },
+   {
+    "t": "Camilla è più a sinistra di Serena.",
+    "f": [
+     {
+      "k": "left",
+      "p": "camilla",
+      "q": "serena"
+     }
+    ]
+   },
+   {
+    "t": "Cristina è più a sinistra di Angelo.",
+    "f": [
+     {
+      "k": "left",
+      "p": "cristina",
+      "q": "angelo"
+     }
+    ]
+   },
+   {
+    "t": "Serena è nella riga subito sopra quella di Cristina.",
+    "f": [
+     {
+      "k": "dabove",
+      "p": "serena",
+      "q": "cristina"
+     }
+    ]
+   },
+   {
+    "t": "Carmine e Manu sono in stanze diverse.",
+    "f": [
+     {
+      "k": "diff",
+      "p": "carmine",
+      "q": "manu"
+     }
+    ]
+   }
+  ],
+  "objNames": {
+   "cestino": "un cestino",
+   "banco": "un banco",
+   "cattedra": "la cattedra",
+   "distributore": "il distributore",
+   "colonna": "un pilastro",
+   "condotto": "un condotto dell'aria",
+   "impianto": "l'impianto del tetto",
+   "tavolino": "il tavolino con la pizza"
+  },
+  "windows": [
+   "M208 20H492",
+   "M500 28V192"
+  ],
+  "walls": [
+   {
+    "c": "#c0392b",
+    "w": 6,
+    "d": "M24 24H196V136H24Z"
+   },
+   {
+    "c": "#f2c230",
+    "w": 6,
+    "d": "M384 204H496V376H384Z"
+   },
+   {
+    "c": "#e8eef0",
+    "w": 3,
+    "d": "M23 380V497H317"
+   }
+  ],
+  "keyArt": "pizza",
+  "keyCell": "3,7",
+  "keyText": "Sul tavolino del balconcino giallo c'è un cartone di pizza aperto.",
+  "question": "Chi ha portato la pizza?",
+  "answer": "Sul balconcino giallo c'è solo {x}.",
+  "intro": "L'ultimo piano: l'aula che guarda il Vesuvio, il corridoio, l'ascensore, il balconcino rosso, quello giallo e la terrazza sul tetto. Otto persone.",
+  "rulesExtra": [
+   "All'aperto: i due balconcini e la terrazza. Solo l'aula ha le finestre."
+  ]
+ }
+];
 </script>
 
 <script>
 (function(){
 "use strict";
-var P=PUZZLE,N=P.N;
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-var KEY="operazioneLaureaMurdoku1";
+var KEY="operazioneLaurea3livelli";
 var store={
   get:function(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}},
   set:function(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},
   clear:function(){try{localStorage.removeItem(KEY)}catch(e){}}
 };
-function emptyGrid(){var g=[];for(var r=0;r<N;r++){g.push([]);for(var c=0;c<N;c++)g[r].push("")}return g}
-function fresh(){return {grid:emptyGrid(),sel:"martina",phase:"intro",q:0,bat:3,hist:[]}}
+function emptyGrid(N){var g=[];for(var r=0;r<N;r++){g.push([]);for(var c=0;c<N;c++)g[r].push("")}return g}
+function fresh(){return {lv:0,phase:"intro",levels:LEVELS.map(function(L){return {grid:emptyGrid(L.N),hist:[],sel:L.people[0].k,solved:false,answered:false}})}}
 var S=store.get();
-if(!S||!S.grid||S.grid.length!==N)S=fresh();
-if(!S.hist)S.hist=[];
+if(!S||!S.levels||S.levels.length!==LEVELS.length||S.levels.some(function(l,i){return !l.grid||l.grid.length!==LEVELS[i].N}))S=fresh();
 function save(){store.set(S)}
-var SOL=Core.solve(P,P.clues,2)[0];
-var PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p});
+var P,N,LS,SOL,PEOPLE;
+function setLevel(i){S.lv=i;P=LEVELS[i];N=P.N;LS=S.levels[i];SOL=Core.solve(P,P.clues,2)[0];PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p})}
 function show(id){$$(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
+var RULES=["Una sola persona per riga e una sola per colonna.","Nessuno può stare sugli arredi (pilastri, siepi, banchi, distributori...). Su sedie, panche e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. \"In diagonale\" vuol dire in una delle quattro celle d'angolo vicine.","\"Più in alto\" e \"più a sinistra\" si riferiscono alla piantina, non ai piani dell'edificio.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco la svuota."];
 
-/* ---------- batteria ---------- */
-function renderBat(){
-  var p=Math.max(0,Math.min(100,Math.round(S.bat)));
-  $$(".batFill").forEach(function(f){f.style.width=p+"%";f.style.background=p<25?"var(--tomato)":p<65?"var(--sun)":"var(--ok)"});
-  $$(".batPct").forEach(function(b){b.textContent=p+"%"});
-}
-
-/* ---------- disegno della piantina ---------- */
-var M=20,Z=60,W=M+N*Z+4;
+/* ---------- disegno ---------- */
+var M=20,Z=60;
 function X(c){return M+c*Z}function Y(r){return M+r*Z}
-function roomFill(R){return {T:"url(#pT)",A:"url(#pA)",K:"url(#pK)",G:"url(#pG)",P:"url(#pP)"}[R]}
-function drawObj(o,r,c){
-  var x=X(c),y=Y(r),cx=x+Z/2,cy=y+Z/2;
-  switch(o){
-  case "tavolino":return '<circle cx="'+(cx+2)+'" cy="'+(cy+3)+'" r="19" fill="#000" opacity=".18"/><circle cx="'+cx+'" cy="'+cy+'" r="19" fill="#b98a5a" stroke="#7e5a35" stroke-width="2"/>'+
-    '<rect x="'+(cx-6)+'" y="'+(cy-9)+'" width="12" height="13" rx="2" fill="#fff" stroke="#16233a" stroke-width="1.5"/><path d="M'+(cx-3)+' '+(cy-9)+'v-4M'+(cx+3)+' '+(cy-9)+'v-4" stroke="#16233a" stroke-width="1.8"/>'+
-    '<path d="M'+cx+' '+(cy+4)+'c0 8 10 6 9 13" stroke="#16233a" stroke-width="1.5" fill="none"/>'+
-    '<circle cx="'+cx+'" cy="'+cy+'" r="25" fill="none" stroke="#f4a93d" stroke-width="2" stroke-dasharray="4 4"/>';
-  case "banco":return '<rect x="'+(x+5)+'" y="'+(y+14)+'" width="50" height="30" rx="3" fill="#dcb47c" stroke="#a97f48" stroke-width="2"/><path d="M'+(x+22)+' '+(y+14)+'v30M'+(x+38)+' '+(y+14)+'v30" stroke="#a97f48" stroke-width="1.2"/><rect x="'+(x+12)+'" y="'+(y+20)+'" width="8" height="10" fill="#fff" opacity=".8"/>';
-  case "cattedra":return '<rect x="'+(x+6)+'" y="'+(y+10)+'" width="48" height="34" rx="3" fill="#a8743f" stroke="#7a5128" stroke-width="2"/><rect x="'+(x+14)+'" y="'+(y+17)+'" width="18" height="12" rx="1.5" fill="#2a323a"/><rect x="'+(x+36)+'" y="'+(y+18)+'" width="11" height="14" fill="#fbfcfc" transform="rotate(8 '+(x+41)+' '+(y+25)+')"/>';
-  case "distributore":var col=c===0?"#d9452f":"#2f6bb3";
-    return '<rect x="'+(x+7)+'" y="'+(y+7)+'" width="46" height="46" rx="4" fill="'+col+'" stroke="#16233a" stroke-width="2"/><rect x="'+(x+12)+'" y="'+(y+12)+'" width="26" height="36" rx="2" fill="#dfeef3"/>'+
-     '<path d="M'+(x+12)+' '+(y+24)+'h26M'+(x+12)+' '+(y+36)+'h26" stroke="#9fb6be" stroke-width="1.5"/><circle cx="'+(x+45)+'" cy="'+(y+18)+'" r="2.5" fill="#fff"/><circle cx="'+(x+45)+'" cy="'+(y+26)+'" r="2.5" fill="#fff"/><rect x="'+(x+42)+'" y="'+(y+36)+'" width="7" height="10" rx="1" fill="#16233a"/>';
-  case "ciminiera":return '<circle cx="'+(cx+3)+'" cy="'+(cy+4)+'" r="23" fill="#000" opacity=".2"/><circle cx="'+cx+'" cy="'+cy+'" r="23" fill="#a8553e" stroke="#6e3326" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none" stroke="#c9775c" stroke-width="3" stroke-dasharray="6 3"/><circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#2e1a14"/>';
-  case "aiuola":return '<path d="M'+(x+6)+' '+(y+30)+'q6 -22 16 -14t14 -6t18 14q2 16 -10 20t-16 2t-18 -2q-6 -6 -4 -14z" fill="#6aa85b" stroke="#efe6cf" stroke-width="4"/><circle cx="'+(x+22)+'" cy="'+(y+30)+'" r="5" fill="#4c8b47"/><circle cx="'+(x+38)+'" cy="'+(y+28)+'" r="4" fill="#4c8b47"/>';
-  }return "";
-}
-function drawFeat(f,r,c){
-  var x=X(c),y=Y(r),cx=x+Z/2,cy=y+Z/2;
-  switch(f){
-  case "sedia":return '<rect x="'+(cx-11)+'" y="'+(cy-9)+'" width="22" height="20" rx="4" fill="#c48a56" stroke="#8f5a32" stroke-width="1.5"/><rect x="'+(cx-11)+'" y="'+(cy-13)+'" width="22" height="5" rx="2" fill="#8f5a32"/>';
-  case "panchina":return '<rect x="'+(x+8)+'" y="'+(y+40)+'" width="44" height="12" rx="2" fill="#7a7f88" stroke="#4f545c" stroke-width="1.5"/><path d="M'+(x+8)+' '+(y+44)+'h44M'+(x+8)+' '+(y+48)+'h44" stroke="#9aa0a8" stroke-width="1"/>';
-  case "sdraio":return '<g transform="rotate(-12 '+cx+' '+cy+')"><rect x="'+(cx-10)+'" y="'+(cy-22)+'" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M'+(cx-10)+' '+(cy-14)+'h20M'+(cx-10)+' '+(cy-4)+'h20M'+(cx-10)+' '+(cy+6)+'h20M'+(cx-10)+' '+(cy+16)+'h20" stroke="#f4a93d" stroke-width="4"/></g>';
-  }return "";
-}
-function boardSVG(){
-  var h='<svg viewBox="0 0 '+W+' '+W+'" role="grid" aria-label="Piantina della sede, griglia 6 per 6"><defs>'+
-   '<pattern id="pT" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#d9d3c5"/><path d="M0 0H20M0 0V20" stroke="#c4bca9" stroke-width="1"/></pattern>'+
-   '<pattern id="pA" width="60" height="12" patternUnits="userSpaceOnUse"><rect width="60" height="12" fill="#efe3c8"/><path d="M0 12H60M30 0V12" stroke="#e0d0ad" stroke-width="1"/></pattern>'+
-   '<pattern id="pK" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#cdd5d9"/><path d="M0 0H30M0 0V30" stroke="#bcc6cb" stroke-width="1"/></pattern>'+
-   '<pattern id="pG" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#d6a688"/><path d="M0 0H20M0 5H20M10 0V5M0 5V10M20 5V10" stroke="#bf8a6c" stroke-width="1"/></pattern>'+
-   '<pattern id="pP" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e2ded3"/><path d="M0 0H30M0 0V30" stroke="#cfc9ba" stroke-width="1.2"/></pattern>'+
-   '</defs><rect width="'+W+'" height="'+W+'" fill="var(--paper)"/>';
-  var r,c;
-  for(r=0;r<N;r++)for(c=0;c<N;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+roomFill(Core.roomAt(P,r,c))+'"/>';
-  // griglia
-  var g="";for(var i=0;i<=N;i++){g+='<path d="M'+X(i)+' '+M+'V'+(M+N*Z)+'M'+M+' '+Y(i)+'H'+(M+N*Z)+'"/>'}
-  h+='<g stroke="#16233a" stroke-opacity=".16" stroke-width="1">'+g+'</g>';
-  // arredi e oggetti
-  for(r=0;r<N;r++)for(c=0;c<N;c++){var f=Core.featAt(P,r,c);if(f)h+=drawFeat(f,r,c)}
-  for(r=0;r<N;r++)for(c=0;c<N;c++){var o=Core.objAt(P,r,c);if(o&&o!=="edificio")h+=drawObj(o,r,c)}
-  // edificio blu (F4:F5)
-  var ex=X(5),ey=Y(3);
-  h+='<rect x="'+(ex+3)+'" y="'+(ey+5)+'" width="54" height="112" fill="#000" opacity=".18"/><rect x="'+(ex+1)+'" y="'+(ey+2)+'" width="54" height="112" fill="#2d4ea3" stroke="#1e3578" stroke-width="2.5"/>'+
-   '<rect x="'+(ex+8)+'" y="'+(ey+8)+'" width="6" height="100" fill="#e8b84a"/>'+
-   '<g font-family="DM Mono,monospace" font-size="9.5" fill="#fff" text-anchor="middle" letter-spacing=".5"><text transform="translate('+(ex+44)+' '+(ey+58)+') rotate(90)">ALLA FONTE</text><text transform="translate('+(ex+30)+' '+(ey+58)+') rotate(90)">DELLE SCIENZE</text></g>';
-  // muri tra stanze
+var DEFS='<defs>'+
+ '<pattern id="pPiazza" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#e7dcc6"/><path d="M-10 130L130 -10M-70 70L70 -70M50 190L190 50" stroke="#bdb6a8" stroke-width="14"/><path d="M0 0H120M0 10H120M0 20H120M0 30H120M0 40H120M0 50H120M0 60H120M0 70H120M0 80H120M0 90H120M0 100H120M0 110H120" stroke="#d3c5aa" stroke-width="1"/></pattern>'+
+ '<pattern id="pPortico" width="30" height="15" patternUnits="userSpaceOnUse"><rect width="30" height="15" fill="#9aa0a3"/><path d="M0 0H30M15 0V15" stroke="#878d91" stroke-width="1"/></pattern>'+
+ '<pattern id="pLegno" width="60" height="8" patternUnits="userSpaceOnUse"><rect width="60" height="8" fill="#8d7d6a"/><path d="M0 8H60M22 0V8" stroke="#73644f" stroke-width="1.2"/></pattern>'+
+ '<pattern id="pGriglia" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#a9b0b5"/><path d="M0 0H8M0 0V8" stroke="#7f878d" stroke-width="1.4"/></pattern>'+
+ '<pattern id="pPrato" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#79b05a"/><path d="M2 4l1-2M8 10l1-2" stroke="#679c4a" stroke-width="1"/></pattern>'+
+ '<pattern id="pBeige" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e9dfcc"/><path d="M0 0H30M0 0V30" stroke="#d6c9b1" stroke-width="1"/></pattern>'+
+ '<pattern id="pCorr" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#e3dccd"/><path d="M0 0H40M20 0V10M0 10H40M10 10V20M30 10V20" stroke="#cfc6b3" stroke-width="1"/></pattern>'+
+ '<pattern id="pScuro" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#5d6268"/><path d="M0 0H30M0 0V30" stroke="#4d5257" stroke-width="1"/></pattern>'+
+ '<pattern id="pAcciaio" width="6" height="60" patternUnits="userSpaceOnUse"><rect width="6" height="60" fill="#c3c8cd"/><path d="M3 0V60" stroke="#b1b7bd" stroke-width="1"/></pattern>'+
+ '<pattern id="pBagno" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e4dccb"/><path d="M0 0H20M0 0V20" stroke="#cbbfa7" stroke-width="1"/></pattern>'+
+ '<pattern id="pVerde" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#3f4a46"/><path d="M0 0H30M0 0V30" stroke="#333c39" stroke-width="1"/></pattern>'+
+ '<pattern id="pTetto" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b8bcbd"/><circle cx="3" cy="3" r=".9" fill="#a2a7a9"/><circle cx="8" cy="7" r=".9" fill="#a2a7a9"/></pattern>'+
+ '</defs>';
+var FILL={piazza:"url(#pPiazza)",portico:"url(#pPortico)",legno:"url(#pLegno)",griglia:"url(#pGriglia)",prato:"url(#pPrato)",aula:"url(#pBeige)",corridoio:"url(#pCorr)",scuro:"url(#pScuro)",acciaio:"url(#pAcciaio)",bagno:"url(#pBagno)",verde:"url(#pVerde)",tetto:"url(#pTetto)"};
+var WALLTINT={verde:"#2fa560",rosso:"#c0392b",giallo:"#f2c230"};
+function g(x,y){return 'transform="translate('+x+' '+y+')"'}
+var OBJ={
+ colonna:'<circle cx="32" cy="33" r="15" fill="#000" opacity=".2"/><circle cx="30" cy="30" r="15" fill="#c9ced2" stroke="#7d868d" stroke-width="2.5"/><path d="M22 24a10 10 0 0 1 10-5" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>',
+ cestino:'<circle cx="30" cy="30" r="13" fill="#d7dadd" stroke="#6f777d" stroke-width="2.5"/><circle cx="30" cy="30" r="7" fill="#9aa1a6"/>',
+ scatola:'<rect x="11" y="13" width="38" height="34" rx="2" fill="#c9a272" stroke="#8a6a42" stroke-width="2"/><rect x="15" y="17" width="30" height="26" fill="#6b5440"/><path d="M21 40l3-14 5 6h2l5-6 3 14z" fill="#8a7a66"/><circle cx="27" cy="34" r="1.6" fill="#d8e48a"/><circle cx="33" cy="34" r="1.6" fill="#d8e48a"/>',
+ ciminiera:'<circle cx="33" cy="34" r="23" fill="#000" opacity=".2"/><circle cx="30" cy="30" r="23" fill="#a8553e" stroke="#6e3326" stroke-width="2.5"/><circle cx="30" cy="30" r="17" fill="none" stroke="#c9775c" stroke-width="3" stroke-dasharray="6 3"/><circle cx="30" cy="30" r="10" fill="#2e1a14"/>',
+ albero:'<circle cx="30" cy="30" r="21" fill="#e9e4da" stroke="#c9c2b4" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="#79b05a"/><circle cx="33" cy="33" r="13" fill="#000" opacity=".15"/><circle cx="30" cy="30" r="12" fill="#5a9447"/><circle cx="26" cy="26" r="6" fill="#74ad5c"/>',
+ lampione:'<circle cx="30" cy="30" r="5" fill="#3a3f45"/><circle cx="30" cy="30" r="15" fill="#ffe9a8" opacity=".35"/><circle cx="30" cy="30" r="8" fill="#f5f2e8" stroke="#3a3f45" stroke-width="2"/>',
+ siepe:'<path d="M6 34q4-20 18-16t14-8t16 12q4 16-10 20t-18 2t-16-4q-6-2-4-6z" fill="#3f7a3a" stroke="#2c5a2a" stroke-width="2"/><circle cx="20" cy="30" r="4" fill="#4f8f45"/><circle cx="36" cy="26" r="4" fill="#4f8f45"/><circle cx="40" cy="38" r="3" fill="#4f8f45"/>',
+ tavolo:'<circle cx="32" cy="33" r="19" fill="#000" opacity=".18"/><circle cx="30" cy="30" r="19" fill="#2f73c2" stroke="#1d4f8a" stroke-width="2.5"/><circle cx="24" cy="25" r="5" fill="#fff" opacity=".35"/>',
+ banco:'<rect x="4" y="16" width="52" height="28" rx="2" fill="#efe9dd" stroke="#a99a7c" stroke-width="2"/><rect x="12" y="22" width="14" height="9" rx="1" fill="#2a323a"/><rect x="34" y="23" width="10" height="13" fill="#fff" stroke="#b9b0a0"/>',
+ tavolino:'<circle cx="30" cy="30" r="18" fill="#fbfcfc" stroke="#7d868d" stroke-width="2.5"/>',
+ distributore:'<rect x="7" y="6" width="46" height="48" rx="3" fill="#585f66" stroke="#2a2f34" stroke-width="2"/><rect x="11" y="10" width="28" height="40" rx="2" fill="#dfeef3"/><path d="M11 20h28M11 30h28M11 40h28" stroke="#9fb6be" stroke-width="1.5"/><rect x="14" y="13" width="5" height="6" fill="#d9452f"/><rect x="22" y="13" width="5" height="6" fill="#2f9e76"/><rect x="30" y="23" width="5" height="6" fill="#f4a93d"/><rect x="16" y="33" width="5" height="6" fill="#2f6bb3"/><circle cx="46" cy="16" r="2.5" fill="#fff"/><rect x="42" y="36" width="8" height="10" rx="1" fill="#16233a"/>',
+ lavandino:'<rect x="10" y="8" width="40" height="22" rx="8" fill="#fff" stroke="#9aa1a6" stroke-width="2"/><circle cx="30" cy="20" r="3" fill="#9aa1a6"/><rect x="27" y="6" width="6" height="6" fill="#9aa1a6"/>',
+ cattedra:'<rect x="5" y="10" width="50" height="34" rx="3" fill="#a8743f" stroke="#7a5128" stroke-width="2"/><rect x="13" y="17" width="18" height="12" rx="1.5" fill="#2a323a"/><rect x="36" y="18" width="11" height="14" fill="#fbfcfc"/>',
+ condotto:'<rect x="5" y="8" width="50" height="44" rx="4" fill="#d5d9dc" stroke="#7d868d" stroke-width="2"/><circle cx="30" cy="30" r="13" fill="#b9bfc4" stroke="#7d868d" stroke-width="2"/><path d="M30 17v26M17 30h26" stroke="#8d959b" stroke-width="2"/>',
+ impianto:'<rect x="6" y="6" width="48" height="48" rx="3" fill="#9aa2a8" stroke="#5f676d" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="#6f777d"/><path d="M30 15v30M15 30h30M20 20l20 20M40 20l-20 20" stroke="#9aa2a8" stroke-width="2"/>'
+};
+var KEYART={
+ caffe:'<circle cx="30" cy="30" r="9" fill="#fff" stroke="#16233a" stroke-width="1.5"/><circle cx="30" cy="30" r="6" fill="#6b3f22"/><path d="M38 30h4" stroke="#16233a" stroke-width="2.5"/>',
+ pizza:'<rect x="15" y="15" width="30" height="30" fill="#f2ead8" stroke="#a7916a" stroke-width="1.5"/><path d="M22 38l8-18 8 18z" fill="#f0c25a" stroke="#c07a12"/><circle cx="29" cy="31" r="2" fill="#d9452f"/><circle cx="32" cy="35" r="2" fill="#d9452f"/>'
+};
+var FEAT={
+ sedia:'<rect x="19" y="21" width="22" height="20" rx="4" fill="#c48a56" stroke="#8f5a32" stroke-width="1.5"/><rect x="19" y="17" width="22" height="5" rx="2" fill="#8f5a32"/>',
+ poltrona:'<rect x="16" y="18" width="28" height="24" rx="6" fill="#2b8fcf" stroke="#1b5f8a" stroke-width="1.5"/><rect x="16" y="14" width="28" height="7" rx="3" fill="#1b5f8a"/>',
+ panca:'<rect x="6" y="18" width="48" height="24" rx="2" fill="#c9c4b8" stroke="#8f897b" stroke-width="2"/><path d="M6 30h48" stroke="#b4ae9f" stroke-width="1"/>',
+ sdraio:'<g transform="rotate(-12 30 30)"><rect x="20" y="8" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M20 16h20M20 26h20M20 36h20M20 46h20" stroke="#f4a93d" stroke-width="4"/></g>'
+};
+function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
+function boardSVG(L,opt){
+  opt=opt||{};var n=L.N,W=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+W+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS+'<rect width="'+W+'" height="'+W+'" fill="#e8eeef"/>';
+  for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+FILL[L.roomInfo[Core.roomAt(L,r,c)].s]+'"/>';
+  // fasce grigie della piazza (lastre più scure in diagonale, come nelle foto)
+  if(L.stripes)L.stripes.forEach(function(s){h+='<path d="'+s+'" stroke="#a9a59c" stroke-width="7" opacity=".55" fill="none"/>'});
+  var gr="";for(var i=0;i<=n;i++)gr+='M'+X(i)+' '+M+'V'+(M+n*Z)+'M'+M+' '+Y(i)+'H'+(M+n*Z);
+  h+='<path d="'+gr+'" stroke="#16233a" stroke-opacity=".16" stroke-width="1"/>';
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var f=Core.featAt(L,r,c);if(f)h+='<g '+g(X(c),Y(r))+'>'+FEAT[f]+'</g>'}
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var o=Core.objAt(L,r,c);if(o)h+='<g '+g(X(c),Y(r))+'>'+OBJ[o]+(L.keyArt&&L.keyCell===r+","+c?KEYART[L.keyArt]:"")+'</g>'}
+  // muri
   var w="";
-  for(r=0;r<N;r++)for(c=0;c<N;c++){var R=Core.roomAt(P,r,c);
-    if(c<N-1&&Core.roomAt(P,r,c+1)!==R)w+='M'+X(c+1)+' '+Y(r)+'V'+Y(r+1);
-    if(r<N-1&&Core.roomAt(P,r+1,c)!==R)w+='M'+X(c)+' '+Y(r+1)+'H'+X(c+1)}
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var R=Core.roomAt(L,r,c);
+    if(c<n-1&&Core.roomAt(L,r,c+1)!==R)w+='M'+X(c+1)+' '+Y(r)+'V'+Y(r+1);
+    if(r<n-1&&Core.roomAt(L,r+1,c)!==R)w+='M'+X(c)+' '+Y(r+1)+'H'+X(c+1)}
   h+='<path d="'+w+'" stroke="#16233a" stroke-width="3.5" stroke-linecap="square" fill="none"/>';
-  h+='<rect x="'+M+'" y="'+M+'" width="'+N*Z+'" height="'+N*Z+'" fill="none" stroke="#16233a" stroke-width="4"/>';
-  // finestre dell'aula, sul muro esterno
-  var wn="";for(var q=3;q<6;q++)wn+='M'+(X(q)+8)+' '+M+'H'+(X(q+1)-8);for(q=0;q<3;q++)wn+='M'+X(6)+' '+(Y(q)+8)+'V'+(Y(q+1)-8);
-  h+='<path d="'+wn+'" stroke="#16233a" stroke-width="7"/><path d="'+wn+'" stroke="#9bd6f0" stroke-width="3.5"/>';
-  // nomi delle stanze
-  [["TERRAZZA",0,0],["AULA",0,3],["CORRIDOIO",2,0],["CORTILE",3,1],["PIAZZETTA",3,4]].forEach(function(l){
-    var tw=l[0].length*5.6+8;
-    h+='<rect x="'+(X(l[2])+3)+'" y="'+(Y(l[1])+3)+'" width="'+tw+'" height="12" rx="3" fill="#16233a" opacity=".82"/><text x="'+(X(l[2])+7)+'" y="'+(Y(l[1])+12)+'" font-family="DM Mono,monospace" font-size="8.5" fill="#fff" letter-spacing=".5">'+l[0]+'</text>'});
-  // coordinate
-  for(c=0;c<N;c++)h+='<text x="'+(X(c)+Z/2)+'" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+Core.L(c)+'</text>';
-  for(r=0;r<N;r++)h+='<text x="9" y="'+(Y(r)+Z/2+4)+'" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+(r+1)+'</text>';
-  h+='<g id="marks"></g><g id="hits">';
-  for(r=0;r<N;r++)for(c=0;c<N;c++){
-    var ob=Core.objAt(P,r,c);
-    h+='<g class="cell" data-r="'+r+'" data-c="'+c+'" tabindex="'+(ob?-1:0)+'" role="gridcell"><rect class="hit" x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'"/></g>';
-  }
-  return h+'</g></svg>';
+  h+='<rect x="'+M+'" y="'+M+'" width="'+n*Z+'" height="'+n*Z+'" fill="none" stroke="#16233a" stroke-width="4"/>';
+  // pareti colorate dei balconcini e della sala verde, finestre a nastro, scritte
+  (L.walls||[]).forEach(function(wl){h+='<path d="'+wl.d+'" stroke="'+wl.c+'" stroke-width="'+(wl.w||6)+'" fill="none"/>'});
+  (L.windows||[]).forEach(function(d){h+='<path d="'+d+'" stroke="#16233a" stroke-width="7"/><path d="'+d+'" stroke="#9bd6f0" stroke-width="3.5"/>'});
+  var top="";if(L.extra)top+=L.extra;
+  // nomi delle stanze, sopra le persone
+  Object.keys(L.roomInfo).forEach(function(R){var I=L.roomInfo[R];if(!I.lab)return;var lc=I.lab,t=I.n.toUpperCase(),tw=t.length*5.6+8;
+    top+='<rect x="'+(X(lc[1])+3)+'" y="'+(Y(lc[0])+3)+'" width="'+tw+'" height="12" rx="3" fill="#16233a" opacity=".82"/><text x="'+(X(lc[1])+7)+'" y="'+(Y(lc[0])+12)+'" font-family="DM Mono,monospace" font-size="8.5" fill="#fff" letter-spacing=".5">'+t+'</text>'});
+  if(!opt.deco){
+    for(c=0;c<n;c++)h+='<text x="'+(X(c)+Z/2)+'" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+Core.L(c)+'</text>';
+    for(r=0;r<n;r++)h+='<text x="9" y="'+(Y(r)+Z/2+4)+'" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+(r+1)+'</text>';
+    h+='<g id="marks"></g><g pointer-events="none">'+top+'</g><g id="hits">';
+    for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<g class="cell" data-r="'+r+'" data-c="'+c+'" tabindex="'+(Core.objAt(L,r,c)?-1:0)+'" role="gridcell"><rect class="hit" x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'"/></g>';
+    h+='</g>';
+  }else h+=top;
+  return h+'</svg>';
 }
-function objName(o){return {tavolino:"il tavolino con il caricabatterie",banco:"un banco",cattedra:"la cattedra",distributore:"un distributore",ciminiera:"la ciminiera",aiuola:"un'aiuola",edificio:"l'edificio blu"}[o]}
 
-/* ---------- stato della griglia ---------- */
-function positions(){var pos={};for(var r=0;r<N;r++)for(var c=0;c<N;c++){var v=S.grid[r][c];if(v&&v!=="x")pos[v]=[r,c]}return pos}
-function conflicts(){
-  var pos=positions(),bad={};var ks=Object.keys(pos);
-  ks.forEach(function(a){ks.forEach(function(b){if(a<b&&(pos[a][0]===pos[b][0]||pos[a][1]===pos[b][1])){bad[a]=1;bad[b]=1}})});
-  return bad;
+
+/* ---------- ritratti, disegnati dalle foto (stile piatto) ----------
+   hair: short | tousled | long | wavy | back | mid    glasses: amber | black | cat
+   face: mustache | goatee | stubble                 extra: hoops | stud | chain | necklace */
+var LOOK={
+ martina:{skin:"#f3d3ba",hair:"#e1bf78",style:"long",glasses:"black",shirt:"#efe8d6"},
+ manu:{skin:"#f0cfb4",hair:"#7a4529",style:"wavy",extra:"hoops",shirt:"#a9b39a"},
+ andrea:{skin:"#eac3a3",hair:"#2a1f1a",style:"side",w:8.8,glasses:"amber",face:"mustache",shirt:"#1e2226"},
+ gigione:{skin:"#efc8a6",hair:"#3a2a20",style:"short",w:11,glasses:"amber",face:"mustache",extra:"chain",shirt:"#2a3140",grin:true},
+ carmine:{skin:"#e8c2a2",hair:"#231914",style:"tousled",face:"goatee",shirt:"#3a2b25"},
+ matteo:{skin:"#e2b796",hair:"#1b1512",style:"short",face:"mustache",extra:"stud",shirt:"#1b1c20",grin:true},
+ camilla:{skin:"#f0d0b6",hair:"#151214",style:"back",extra:"hoops",shirt:"#1d1d22"},
+ serena:{skin:"#ecc7a8",hair:"#2b1d18",style:"back",glasses:"cat",shirt:"#8d9196",grin:true},
+ angelo:{skin:"#e6bd99",hair:"#221815",style:"short",face:"stubble",shirt:"#c9a77c"},
+ cristina:{skin:"#eecbb0",hair:"#6b4a33",style:"mid",extra:"necklace",shirt:"#1d1d22"},
+ conny:{skin:"#f0d2bb",hair:"#2d221d",style:"long",shirt:"#f4f4f2"}
+};
+function avatar(p,cx,cy,r,ring){
+  var L=LOOK[p.k]||{skin:"#eecbb0",hair:"#333",style:"short",shirt:"#555"},s=r/24,id="av"+p.k+Math.round(cx)+"_"+Math.round(cy);
+  var h='<g transform="translate('+cx+' '+cy+') scale('+s+')"><clipPath id="'+id+'"><circle r="24"/></clipPath><circle r="24" fill="'+p.c+'"/><g clip-path="url(#'+id+')">';
+  var long=L.style==="long"||L.style==="wavy"||L.style==="mid";
+  if(long)h+=L.style==="wavy"?'<path d="M-13 -6q-5 14 -2 28h30q3-14-2-28z" fill="'+L.hair+'"/><path d="M-15 6q-3 5 0 10M15 6q3 5 0 10" stroke="'+L.hair+'" stroke-width="4" fill="none"/>':'<path d="M-12 -6q-3 '+(L.style==="mid"?18:24)+' -1 '+(L.style==="mid"?22:30)+'h26q2-6 -1-'+(L.style==="mid"?22:30)+'z" fill="'+L.hair+'"/>';
+  if(L.style==="back")h+='<circle cx="0" cy="-12" r="7" fill="'+L.hair+'"/>';
+  h+='<path d="M-19 30q0-15 19-15t19 15z" fill="'+L.shirt+'"/><rect x="-4" y="5" width="8" height="10" fill="'+L.skin+'"/><path d="M-4 13q4 3 8 0" stroke="#000" stroke-opacity=".15" fill="none"/>';
+  if(L.extra==="chain")h+='<path d="M-5 16q5 5 10 0" stroke="#d8dde2" stroke-width="1.6" fill="none"/>';
+  if(L.extra==="necklace")h+='<path d="M-5 16q5 5 10 0" stroke="#e0b545" stroke-width="1.2" fill="none"/>';
+  var fw=L.w||9.5;h+='<ellipse cx="0" cy="-2" rx="'+fw+'" ry="11" fill="'+L.skin+'"/><circle cx="'+(-fw-.1)+'" cy="-1" r="2" fill="'+L.skin+'"/><circle cx="'+(fw+.1)+'" cy="-1" r="2" fill="'+L.skin+'"/>';
+  // capelli sopra
+  if(L.style==="short")h+='<path d="M-10 -5q-1-10 10-10.5t10 10.5q-4-5 -10-5t-10 5z" fill="'+L.hair+'"/>';
+  if(L.style==="side")h+='<path d="M-9.5 -4q-1-11 9.5-11.5t10 9q-6-4 -13-1q-3 1 -6.5 3.5z" fill="'+L.hair+'"/>';
+  if(L.style==="tousled")h+='<path d="M-11 -3q-2-12 11-12.5t11 10q-3-2 -5-1l-2-4l-3 4l-3-5l-3 5l-3-3z" fill="'+L.hair+'"/>';
+  if(L.style==="long"||L.style==="mid")h+='<path d="M-10.5 -2q-1-12 10.5-12.5t10.5 12.5q-3-8 -9-9q-4 4 -12 9z" fill="'+L.hair+'"/>';
+  if(L.style==="wavy")h+='<path d="M-11 0q-2-13 11-14t11 13q-5-9 -12-9q-4 3 -10 10z" fill="'+L.hair+'"/>';
+  if(L.style==="back")h+='<path d="M-10 -3q-1-11 10-11.5t10 11.5q-2-7 -10-7.5t-10 7.5z" fill="'+L.hair+'"/>';
+  // viso
+  if(L.face==="stubble"||L.face==="goatee")h+='<path d="M-8 3q1 9 8 9.5t8-9.5q-3 4 -8 4t-8-4z" fill="'+L.hair+'" opacity="'+(L.face==="goatee"?.55:.35)+'"/>';
+  if(L.face==="goatee")h+='<path d="M-2.5 7.5h5l-1 3.5h-3z" fill="'+L.hair+'" opacity=".8"/>';
+  h+='<circle cx="-3.6" cy="-1.5" r="1.15" fill="#1d1714"/><circle cx="3.6" cy="-1.5" r="1.15" fill="#1d1714"/>';
+  h+='<path d="M-3.3 -4.6h2.6M0.8 -4.6h2.6" stroke="'+(L.hair==="#e1bf78"?"#b39255":L.hair)+'" stroke-width="1" stroke-linecap="round"/>';
+  if(L.face==="mustache")h+='<path d="M-4.2 4.2q2.2-2 4.2-.6q2-1.4 4.2.6q-2.2.4-4.2-.4q-2 .8-4.2.4z" fill="'+L.hair+'"/>';
+  h+=L.grin?'<path d="M-3 5.6q3 3.2 6 0z" fill="#fff" stroke="#7a3b2e" stroke-width=".6"/>':'<path d="M-2.4 6q2.4 1.6 4.8 0" stroke="#7a3b2e" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+  if(L.glasses==="amber"||L.glasses==="black"){var fill=L.glasses==="amber"?"rgba(244,180,70,.45)":"rgba(255,255,255,.15)";
+    h+='<rect x="-7.6" y="-4.3" width="6.4" height="5" rx="1.4" fill="'+fill+'" stroke="#16120f" stroke-width="1.3"/><rect x="1.2" y="-4.3" width="6.4" height="5" rx="1.4" fill="'+fill+'" stroke="#16120f" stroke-width="1.3"/><path d="M-1.2 -2.4h2.4" stroke="#16120f" stroke-width="1.1"/>'}
+  if(L.glasses==="cat")h+='<path d="M-8.6 -5l6.6 .6q.4 4.6-3 4.8q-3.6 0-3.6-5.4zM8.6 -5l-6.6 .6q-.4 4.6 3 4.8q3.6 0 3.6-5.4z" fill="#8a2f55" stroke="#16120f" stroke-width="1"/>';
+  if(L.extra==="hoops")h+='<circle cx="-10" cy="3.4" r="1.8" fill="none" stroke="#e0b545" stroke-width="1"/><circle cx="10" cy="3.4" r="1.8" fill="none" stroke="#e0b545" stroke-width="1"/>';
+  if(L.extra==="stud")h+='<circle cx="10.2" cy="2" r="1" fill="#d8dde2"/>';
+  h+='</g><circle r="23" fill="none" stroke="'+(ring||"#fff")+'" stroke-width="'+(ring?3.6:2.4)+'"'+(ring?' stroke-dasharray="5 3"':'')+'/></g>';
+  return h;
 }
-function renderMarks(){
-  var pos=positions(),bad=conflicts(),h="";
-  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
-    var v=S.grid[r][c],cx=X(c)+Z/2,cy=Y(r)+Z/2;
-    var cell=document.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
-    if(v==="x"){h+='<path d="M'+(cx-11)+' '+(cy-11)+'L'+(cx+11)+' '+(cy+11)+'M'+(cx+11)+' '+(cy-11)+'L'+(cx-11)+' '+(cy+11)+'" stroke="#16233a" stroke-width="4" stroke-linecap="round" opacity=".7"/>';
-      cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", esclusa")}
-    else if(v){var p=PEOPLE[v];
-      h+='<g class="tok'+(lastSet===r+","+c?"":" still")+'"><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="20" fill="#000" opacity=".25"/><circle cx="'+cx+'" cy="'+cy+'" r="20" fill="'+p.c+'" stroke="'+(bad[v]?"#d9452f":"#fff")+'" stroke-width="'+(bad[v]?4:3)+'"'+(bad[v]?' stroke-dasharray="5 3"':'')+'/>'+
-         '<text x="'+cx+'" y="'+(cy+5.5)+'" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="16" fill="#fff">'+p.i+'</text></g>';
-      cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
-    else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+objName(ob):", vuota"))}
-  }
-  $("#marks").innerHTML=h;
-  $$(".tok.still").forEach(function(t){t.style.animation="none"});
-  lastSet=null;
-}
+function avatarSVG(p,size){return '<svg width="'+size+'" height="'+size+'" viewBox="-25 -25 50 50" aria-hidden="true">'+avatar(p,0,0,24)+'</svg>'}
+
+/* ---------- griglia ---------- */
+function positions(){var pos={};for(var r=0;r<N;r++)for(var c=0;c<N;c++){var v=LS.grid[r][c];if(v&&v!=="x")pos[v]=[r,c]}return pos}
+function conflicts(){var pos=positions(),bad={},ks=Object.keys(pos);
+  ks.forEach(function(a){ks.forEach(function(b){if(a<b&&(pos[a][0]===pos[b][0]||pos[a][1]===pos[b][1])){bad[a]=1;bad[b]=1}})});return bad}
 var lastSet=null;
-function renderPicker(){
-  var pos=positions();
-  $("#picker").innerHTML=P.people.map(function(p){
-    return '<button type="button" role="radio" aria-checked="'+(S.sel===p.k)+'" class="pk'+(S.sel===p.k?" sel":"")+(pos[p.k]?" done":"")+'" data-k="'+p.k+'"><span class="dot" style="background:'+p.c+'">'+p.i+'</span><span class="nm">'+Core.cap(p.n.replace(/^(il|la) /,""))+'</span></button>';
-  }).join("");
+function renderMarks(){
+  var bad=conflicts(),h="";
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var v=LS.grid[r][c],cx=X(c)+Z/2,cy=Y(r)+Z/2,cell=document.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
+    if(v==="x"){h+='<path d="M'+(cx-11)+' '+(cy-11)+'L'+(cx+11)+' '+(cy+11)+'M'+(cx+11)+' '+(cy-11)+'L'+(cx-11)+' '+(cy+11)+'" stroke="#16233a" stroke-width="4" stroke-linecap="round" opacity=".75"/>';cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", esclusa")}
+    else if(v){var p=PEOPLE[v];
+      h+='<g class="tok"'+(lastSet===r+","+c?'':' style="animation:none"')+'><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="25" fill="#000" opacity=".25"/>'+avatar(p,cx,cy,26,bad[v]?"#d9452f":null)+'</g>';
+      cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
+    else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+P.objNames[ob].replace(/^(un|una|uno|il|la|l')\s?/,""):", vuota"))}
+  }
+  $("#marks").innerHTML=h;lastSet=null;
 }
-function renderClues(){
-  var pos=positions(),ok=0;
-  $("#clueList").innerHTML=P.clues.map(function(cl){
-    var st=Core.clueState(P,cl,pos);if(st===true)ok++;
-    return '<li class="'+(st===true?"ok":st===false?"no":"")+'">'+cl.t+'</li>';
-  }).join("");
-  if(S.phase==="play"){S.bat=3+Math.round(77*ok/P.clues.length);renderBat()}
-}
-function renderAll(){renderMarks();renderPicker();renderClues();$("#undoBtn").disabled=!S.hist.length}
-function note(msg,kind){$("#noteText").textContent=msg;var n=$("#note");n.className="note"+(kind?" "+kind:"");n.hidden=false}
+function renderPicker(){var pos=positions();
+  $("#picker").innerHTML=P.people.map(function(p){return '<button type="button" role="radio" aria-checked="'+(LS.sel===p.k)+'" class="pk'+(LS.sel===p.k?" sel":"")+(pos[p.k]?" done":"")+'" data-k="'+p.k+'"><span class="dot">'+avatarSVG(p,30)+'</span><span class="nm">'+esc(p.n)+'</span></button>'}).join("")}
+function renderClues(){var pos=positions();
+  $("#clueList").innerHTML=P.clues.map(function(cl){var st=Core.clueState(P,cl,pos);return '<li class="'+(st===true?"ok":st===false?"no":"")+'">'+esc(cl.t)+'</li>'}).join("")}
+function renderHud(){$("#lvNum").textContent="Livello "+(S.lv+1)+" di "+LEVELS.length;$("#lvTitle").textContent=P.title;
+  $("#dots").innerHTML=LEVELS.map(function(L,i){return '<i class="'+(S.levels[i].answered?"ok":i===S.lv?"cur":"")+'"></i>'}).join("")}
+function renderAll(){renderMarks();renderPicker();renderClues();renderHud();$("#undoBtn").disabled=!LS.hist.length}
+function note(msg,kind){$("#noteText").textContent=msg;$("#note").className="note"+(kind?" "+kind:"");$("#note").hidden=false}
 function hideNote(){$("#note").hidden=true}
-
-function pushHist(){S.hist.push(JSON.stringify(S.grid));if(S.hist.length>150)S.hist.shift()}
 function tapCell(r,c){
-  if(S.phase!=="play")return;
+  if(LS.solved)return;
   var ob=Core.objAt(P,r,c);
-  if(ob){note(Core.nm([r,c])+": qui c'è "+objName(ob)+". Nessuno può starci.");return}
-  var v=S.grid[r][c];pushHist();
-  if(v==="")S.grid[r][c]="x";
-  else if(v==="x"){
-    var old=positions()[S.sel];if(old)S.grid[old[0]][old[1]]="";
-    S.grid[r][c]=S.sel;lastSet=r+","+c;
-  }else S.grid[r][c]="";
+  if(ob){note(Core.nm([r,c])+": qui c'è "+P.objNames[ob]+". Nessuno può starci.");return}
+  var v=LS.grid[r][c];LS.hist.push(JSON.stringify(LS.grid));if(LS.hist.length>200)LS.hist.shift();
+  if(v==="")LS.grid[r][c]="x";
+  else if(v==="x"){var old=positions()[LS.sel];if(old)LS.grid[old[0]][old[1]]="";LS.grid[r][c]=LS.sel;lastSet=r+","+c}
+  else LS.grid[r][c]="";
   renderAll();save();
 }
-function undo(){if(!S.hist.length)return;S.grid=JSON.parse(S.hist.pop());save();renderAll();hideNote()}
+function undo(){if(!LS.hist.length)return;LS.grid=JSON.parse(LS.hist.pop());renderAll();save();hideNote()}
 
 /* ---------- suggerimento ---------- */
 function hint(){
-  var pos=positions(),bad=conflicts(),ks=Object.keys(bad);
+  var pos=positions(),ks=Object.keys(conflicts());
   if(ks.length){note("Due persone sono sulla stessa riga o sulla stessa colonna: "+ks.map(function(k){return PEOPLE[k].n}).join(" e ")+". Ogni riga e ogni colonna ne può avere una sola.","bad");return}
   var violated=[];P.clues.forEach(function(cl,i){if(Core.clueState(P,cl,pos)===false)violated.push(i+1)});
-  if(violated.length){note("L'indizio "+violated.join(" e l'indizio ")+" non è rispettato dalle posizioni attuali. Parti da lì.","bad");return}
-  for(var k in pos){if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){
-    note(Core.cap(PEOPLE[k].n)+" in "+Core.nm(pos[k])+" per ora non contraddice niente, ma più avanti non regge. Togli quella pedina e riparti da un indizio sicuro.","bad");return}}
-  for(var p in SOL){var s=SOL[p];if(S.grid[s[0]][s[1]]==="x"){note("Hai escluso "+Core.nm(s)+", ma lì qualcuno ci deve stare. Togli la ✕.","bad");return}}
+  if(violated.length){note((violated.length>1?"Gli indizi "+violated.join(", ")+" non sono rispettati":"L'indizio "+violated[0]+" non è rispettato")+" dalle posizioni attuali. Parti da lì.","bad");return}
+  for(var k in pos)if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){note(PEOPLE[k].n+" in "+Core.nm(pos[k])+" per ora non contraddice niente, ma più avanti non regge. Togli quella pedina e riparti da un indizio sicuro.","bad");return}
+  for(var p in SOL){var s=SOL[p];if(LS.grid[s[0]][s[1]]==="x"){note("Hai escluso "+Core.nm(s)+", ma lì qualcuno ci deve stare. Togli la ✕.","bad");return}}
   var d=Core.deduce(P,P.clues);
-  for(var i=0;i<d.steps.length;i++){var st=d.steps[i];if(!pos[st.p]){
-    note("Prossimo passo, "+PEOPLE[st.p].n+". "+Core.explain(P,st,P.clues));
-    S.sel=st.p;save();renderPicker();return}}
+  for(var i=0;i<d.steps.length;i++){var st=d.steps[i];if(!pos[st.p]){note("Prossimo passo: "+PEOPLE[st.p].n+". "+Core.explain(P,st,P.clues));LS.sel=st.p;save();renderPicker();return}}
   note("Ci sono tutti. Premi Verifica.");
 }
 
-/* ---------- verifica ---------- */
+/* ---------- verifica e domanda del livello ---------- */
+function shakeBoard(){var b=$("#board");b.style.animation="none";void b.offsetWidth;b.style.animation="shake .4s"}
 function check(){
   var pos=positions(),n=Object.keys(pos).length;
-  if(n<N){note("Mancano ancora "+(N-n)+(N-n===1?" persona.":" persone."),"bad");shakeBoard();return}
+  if(n<P.people.length){note("Mancano ancora "+(P.people.length-n)+(P.people.length-n===1?" persona.":" persone."),"bad");shakeBoard();return}
   if(Object.keys(conflicts()).length){note("Due persone sono sulla stessa riga o colonna.","bad");shakeBoard();return}
   var violated=[];P.clues.forEach(function(cl,i){if(Core.clueState(P,cl,pos)!==true)violated.push(i+1)});
   if(violated.length){note("Qualcosa non torna: "+(violated.length>1?"gli indizi "+violated.join(", ")+" non sono rispettati.":"l'indizio "+violated[0]+" non è rispettato."),"bad");shakeBoard();return}
   for(var k in SOL)if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){note("Qualcosa non torna. Rileggi gli indizi.","bad");shakeBoard();return}
-  S.phase="q";S.q=0;S.bat=88;save();renderBat();renderClues();
-  note("Tutti al loro posto. Ora il verbale.","good");
-  setTimeout(openQ,900);
+  LS.solved=true;save();note("Tutti al loro posto.","good");setTimeout(openQ,700);
 }
-function shakeBoard(){var b=$("#board");b.style.animation="none";void b.offsetWidth;b.style.animation="shake .4s"}
-
-/* ---------- verbale: tre domande ---------- */
-function roomOf(k){return P.roomInfo[Core.roomAt(P,SOL[k][0],SOL[k][1])].n}
-function byRow(){return P.people.map(function(p){return p.k}).sort(function(a,b){return SOL[a][0]-SOL[b][0]})}
-var SAYS={
-  martina:"Ero in aula, accanto alla cattedra. La batteria era già bassa prima della proclamazione.",
-  manu:"Il caricabatterie l'ho preso io. Le tappe della giornata le ho messe in fila come sulla piantina: dall'alto in basso.",
-  guida:"Accompagno le persone nella Galleria Borbonica, sotto Napoli.",
-  pizzaiolo:"Il pranzo lo preparo io.",
-  custode:"Apro il Cimitero delle Fontanelle.",
-  relatrice:"La batteria non l'ho scaricata io. Al massimo, la tesi."
-};
-var QS=[
- {tag:"Verbale · 1 di 3",
-  list:function(){return byRow().map(function(k){return [Core.cap(PEOPLE[k].n)+" · "+Core.nm(SOL[k]),"In "+roomOf(k)+"."]})},
-  q:"Il caricabatterie era sul tavolino della terrazza. Chi l'ha preso?",
-  opts:P.people.map(function(p){return Core.cap(p.n)}),ok:1,
-  bad:function(n){var k=P.people[n].k;return Core.cap(PEOPLE[k].n)+" era in "+roomOf(k)+". In terrazza c'era una persona sola."},
-  good:"In terrazza c'era solo Manu."},
- {tag:"Verbale · 2 di 3",
-  list:function(){return byRow().filter(function(k){return k!=="martina"}).map(function(k){return [Core.cap(PEOPLE[k].n)+" · riga "+(SOL[k][0]+1),SAYS[k]]})},
-  q:"In che ordine si fa la giornata?",
-  opts:["Galleria Borbonica, pranzo, Fontanelle","Pranzo, Fontanelle, Galleria Borbonica","Fontanelle, pranzo, Galleria Borbonica","Galleria Borbonica, Fontanelle, pranzo"],ok:0,
-  bad:function(){return "Guarda le righe: la Guida è nella riga "+(SOL.guida[0]+1)+", il Pizzaiolo nella "+(SOL.pizzaiolo[0]+1)+", il Custode nella "+(SOL.custode[0]+1)+"."},
-  good:"Galleria Borbonica la mattina, pranzo, Fontanelle il pomeriggio."},
- {tag:"Verbale · 3 di 3",
-  list:function(){return [["Manu","Il caricabatterie te lo restituisco la prima domenica del nuovo anno."],["Agenda","Il 1° gennaio 2027 cade di venerdì."]]},
-  q:"Quando?",
-  opts:["Sabato 2 gennaio","Domenica 3 gennaio","Mercoledì 6 gennaio","Domenica 10 gennaio"],ok:1,
-  bad:function(n){return ["Il sabato viene subito dopo il venerdì: non è ancora domenica.","","Il 6 è la Befana, e cade di mercoledì.","È una domenica, ma non la prima."][n]},
-  good:"Venerdì 1, sabato 2, domenica 3 gennaio."}
-];
-function esc(t){return String(t).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
+function roomName(k){return P.roomInfo[Core.roomAt(P,SOL[k][0],SOL[k][1])].n}
+function culprit(){return P.people.map(function(p){return p.k}).filter(function(k){return Core.roomAt(P,SOL[k][0],SOL[k][1])===P.key})[0]}
 function openQ(){
-  var i=S.q,Q=QS[i],done=false;
-  $("#rTag").textContent=Q.tag;
-  $("#rList").innerHTML=Q.list().map(function(it){return '<li><b>'+esc(it[0])+'</b>'+esc(it[1])+'</li>'}).join("");
-  $("#rQ").textContent=Q.q;$("#rMsg").textContent="";$("#rMsg").className="rmsg";$("#rNext").hidden=true;
+  var done=false,last=S.lv===LEVELS.length-1;
+  $("#rTag").textContent="Livello "+(S.lv+1)+" · "+P.title;
+  $("#rList").innerHTML='<li>'+esc(P.keyText)+'</li>';
+  $("#rQ").textContent=P.question;$("#rMsg").textContent="";$("#rMsg").className="rmsg";$("#rNext").hidden=true;
   var box=$("#rOpts");box.innerHTML="";
-  Q.opts.forEach(function(o,n){
-    var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=o;
+  P.people.forEach(function(p){
+    var b=document.createElement("button");b.className="opt";b.type="button";b.innerHTML=avatarSVG(p,30)+'<span>'+esc(p.n)+'</span>';
     b.addEventListener("click",function(){
       if(done)return;
-      if(n===Q.ok){done=true;b.classList.add("good");$("#rMsg").textContent=Q.good;$("#rMsg").className="rmsg good";
-        $$(".opt").forEach(function(x){x.disabled=true});
-        S.bat=Math.min(100,S.bat+4);renderBat();
-        var nx=$("#rNext");nx.hidden=false;nx.textContent=i<QS.length-1?"Avanti":"Apri il regalo";
-        nx.onclick=function(){if(i<QS.length-1){S.q=i+1;save();openQ()}else{S.phase="reveal";S.bat=100;save();$("#modal").hidden=true;toReveal()}};
-        nx.focus();
-      }else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("#rMsg").textContent=Q.bad(n);$("#rMsg").className="rmsg"}
-    });
-    box.appendChild(b);
+      if(p.k===culprit()){done=true;b.classList.add("good");$("#rMsg").textContent=P.answer.replace("{x}",p.n);$("#rMsg").className="rmsg good";
+        $$(".opt").forEach(function(x){x.disabled=true});LS.answered=true;renderHud();
+        var nextI=S.lv+1;if(last)S.phase="reveal";else S.lv=nextI;save();
+        var nx=$("#rNext");nx.hidden=false;nx.textContent=last?"Avanti":"Livello successivo";
+        nx.onclick=function(){$("#modal").hidden=true;if(last)toReveal();else{setLevel(nextI);toPlay()}};nx.focus();
+      }else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("#rMsg").textContent=p.n+" è "+P.roomInfo[Core.roomAt(P,SOL[p.k][0],SOL[p.k][1])].at+". Guarda chi c'è "+P.roomInfo[P.key].at+".";$("#rMsg").className="rmsg"}
+    });box.appendChild(b);
   });
   $("#modal").hidden=false;$(".modal .card").scrollTop=0;
 }
-
-/* ---------- regole (riapribili) ---------- */
 function openRules(){
   $("#rTag").textContent="Regole";
-  $("#rList").innerHTML=["Una sola persona per riga e una sola per colonna.","Nessuno può stare sugli arredi: tavolino, banchi, cattedra, distributori, ciminiera, aiuole, edificio. Sedie, panchine e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. Non in diagonale.","Al chiuso: aula e corridoio. Solo l'aula ha le finestre. All'aperto: terrazza, cortile e piazzetta.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco svuota la cella."].map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
-  $("#rQ").textContent="Chi è in terrazza ha preso il caricabatterie.";$("#rOpts").innerHTML="";$("#rMsg").textContent="";
+  $("#rList").innerHTML=RULES.concat(P.rulesExtra||[]).map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+  $("#rQ").textContent=P.question;$("#rOpts").innerHTML="";$("#rMsg").textContent="";
   var nx=$("#rNext");nx.hidden=false;nx.textContent="Torna alla piantina";nx.onclick=function(){$("#modal").hidden=true};
   $("#modal").hidden=false;
 }
 
-/* ---------- rivelazione ---------- */
+/* ---------- rivelazione (finale invariato) ---------- */
 function toReveal(){
-  show("reveal");$("#reveal").scrollTop=0;renderBat();
-  var c=$("#confetti");c.innerHTML="";
-  var cols=["#d9452f","#f4a93d","#2d8f95","#fbfcfc","#2f9e76"];
+  show("reveal");$("#reveal").scrollTop=0;
+  var c=$("#confetti");c.innerHTML="";var cols=["#d9452f","#f4a93d","#2d8f95","#fbfcfc","#2f9e76"];
   for(var n=0;n<26;n++){var d=document.createElement("i");d.style.left=(Math.random()*100)+"%";d.style.background=cols[n%cols.length];d.style.animationDuration=(3+Math.random()*3.5)+"s";d.style.animationDelay=(Math.random()*1.6)+"s";c.appendChild(d)}
 }
 
 /* ---------- avvio ---------- */
 function toPlay(){
-  show("play");
-  if(!$("#board svg"))$("#board").innerHTML=boardSVG();
-  renderAll();renderBat();
-  if(S.phase==="q")setTimeout(openQ,300);
+  show("play");hideNote();
+  $("#board").innerHTML=boardSVG(P);$("#main").scrollTop=0;
+  renderAll();
+  if(LS.solved&&!LS.answered)setTimeout(openQ,300);
+  else if(!LS.hist.length)note(P.intro);
 }
-$("#board").addEventListener("click",function(e){var g=e.target.closest&&e.target.closest(".cell");if(g)tapCell(+g.getAttribute("data-r"),+g.getAttribute("data-c"))});
-$("#board").addEventListener("keydown",function(e){var g=e.target.closest&&e.target.closest(".cell");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapCell(+g.getAttribute("data-r"),+g.getAttribute("data-c"))}});
-$("#picker").addEventListener("click",function(e){var b=e.target.closest(".pk");if(!b)return;S.sel=b.getAttribute("data-k");save();renderPicker()});
+$("#board").addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".cell");if(c)tapCell(+c.getAttribute("data-r"),+c.getAttribute("data-c"))});
+$("#board").addEventListener("keydown",function(e){var c=e.target.closest&&e.target.closest(".cell");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapCell(+c.getAttribute("data-r"),+c.getAttribute("data-c"))}});
+$("#picker").addEventListener("click",function(e){var b=e.target.closest(".pk");if(!b)return;LS.sel=b.getAttribute("data-k");save();renderPicker()});
 $("#undoBtn").addEventListener("click",undo);
 $("#hintBtn").addEventListener("click",hint);
 $("#checkBtn").addEventListener("click",check);
 $("#noteX").addEventListener("click",hideNote);
 $("#rulesBtn").addEventListener("click",openRules);
-$("#goBtn").addEventListener("click",function(){
-  if(S.phase==="reveal"){toReveal();return}
-  if(S.phase==="intro"){S.phase="play";save()}
-  toPlay();
-});
+$("#goBtn").addEventListener("click",function(){if(S.phase==="reveal"){toReveal();return}if(S.phase==="intro"){S.phase="play";save()}toPlay()});
 function reset(){store.clear();S=fresh();location.reload()}
 $("#resetBtn").addEventListener("click",reset);
 $("#replayBtn").addEventListener("click",reset);
+setLevel(Math.min(S.lv||0,LEVELS.length-1));
+$("#introArt").innerHTML=boardSVG(LEVELS[0],{deco:true}).replace('viewBox="0 0 '+(M+LEVELS[0].N*Z+4)+' '+(M+LEVELS[0].N*Z+4)+'"','viewBox="'+(M-2)+' '+(M+70)+' '+(LEVELS[0].N*Z+4)+' '+(LEVELS[0].N*Z*10/16)+'" preserveAspectRatio="xMidYMid slice"');
+var seen={},all=[];LEVELS.forEach(function(L){L.people.forEach(function(p){if(!seen[p.k]){seen[p.k]=1;all.push(p)}})});
+$("#cast").innerHTML=all.map(function(p){return "<div>"+avatarSVG(p,48)+"<span>"+esc(p.n)+"</span></div>"}).join("");
+$("#rulesIntro").innerHTML=RULES.map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+$("#lvList").innerHTML=LEVELS.map(function(L,i){return '<li class="'+(S.levels[i].answered?"ok":"")+'"><b>'+L.N+'×'+L.N+'</b>'+esc(L.title)+' · '+L.people.length+' persone</li>'}).join("");
 if(S.phase!=="intro"){$("#resetBtn").hidden=false;$("#goBtn").textContent="Continua"}
-renderBat();
 })();
 </script>
 </body>

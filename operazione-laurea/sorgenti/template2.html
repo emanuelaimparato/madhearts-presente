@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operazione Laurea</title>
+<meta name="claude:search" content="Gioco logico per telefono in stile Murdoku su tre livelli: piantine viste dall'alto di un campus universitario, divise in stanze, con persone da piazzare su griglie 6x6, 7x7 e 8x8 usando indizi testuali. Una persona per riga e per colonna, suggerimenti che spiegano il passo logico, una domanda alla fine di ogni livello e una schermata regalo. Stile piatto, carta e inchiostro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16233a; --glass:#2d8f95; --tomato:#d9452f; --sun:#f4a93d; --ok:#2f9e76; --paper:#e8eeef; --card:#fbfcfc;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-weight:700;font-size:17px;min-height:50px}
+.btn:active{transform:translateY(1px)}
+.btn.sun{background:var(--tomato)}
+.rules{padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes fall{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(112vh) rotate(720deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="intro" class="screen on" aria-label="Inizio">
+<style>
+#intro{padding:max(22px,env(safe-area-inset-top)) 22px 0;overflow-y:auto;gap:18px}
+#intro .top{display:flex;flex-direction:column;gap:8px}
+#intro .art{border-radius:18px;overflow:hidden;background:#dfe6e4;aspect-ratio:16/10}
+#intro .art svg{width:100%;height:100%;display:block}
+#intro h1{font-family:var(--display);font-weight:800;font-size:clamp(36px,11vw,48px);line-height:1;margin-top:6px;text-wrap:balance}
+#intro .lead{font-size:17px;line-height:1.45;max-width:38ch}
+#intro .lv{display:flex;flex-direction:column;gap:6px;list-style:none;padding:0}
+#intro .lv li{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+#intro .lv b{font-family:var(--mono);font-size:12px;background:var(--ink);color:#fff;border-radius:6px;padding:3px 6px;flex:none}
+#intro .lv li.ok b{background:var(--ok)}
+#intro .cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}
+#intro .cast div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600}
+#intro .box{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+#intro .bottom{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:auto;position:sticky;bottom:0;background:var(--paper);padding:12px 0 max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 14px var(--paper)}
+#intro .again{background:none;border:0;text-decoration:underline;font-size:14px;padding:4px 0;color:var(--ink);opacity:.7}
+</style>
+<div class="top">
+  <p class="mono">San Giovanni a Teduccio · Ingegneria Biomedica</p>
+  <div class="art" id="introArt" aria-hidden="true"></div>
+  <h1>Operazione Laurea</h1>
+  <p class="lead">Tre piantine della sede, viste dall'alto. In ognuna ci sono delle persone da rimettere al loro posto, un oggetto lasciato in giro e una domanda: chi è nella stanza dell'oggetto?</p>
+</div>
+<div class="cast" id="cast" aria-label="Le persone"></div>
+<ul class="lv" id="lvList"></ul>
+<div class="box">
+  <p class="mono" style="color:var(--tomato)">Regole</p>
+  <ul class="rules" id="rulesIntro"></ul>
+</div>
+<div class="bottom">
+  <button class="btn sun" id="goBtn">Inizia</button>
+  <button class="again" id="resetBtn" hidden>Ricomincia da capo</button>
+</div>
+</section>
+
+<section id="play" class="screen" aria-label="Piantina">
+<style>
+#play{background:var(--paper)}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ink);color:#fff;min-height:54px;flex:none}
+.hud .lvl{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hud .lvl small{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.hud .lvl b{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.1}
+.hud .right{display:flex;align-items:center;gap:10px;flex:none}
+.hud .q{background:none;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:9px;padding:4px 10px;font-size:13px;font-weight:700;min-height:34px}
+.dots{display:flex;gap:5px}
+.dots i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;display:block}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}
+.dots i.cur{background:#fff}
+.main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 6px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#board{width:100%;max-width:460px;margin:0 auto;aspect-ratio:1/1}
+#board svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell{cursor:pointer}
+.cell rect.hit{fill:rgba(255,255,255,0)}
+.cell:hover rect.hit{fill:rgba(255,255,255,.18)}
+.tok{animation:pop .22s ease-out;transform-box:fill-box;transform-origin:center}
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 2px}
+.pk{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #c7d2d4;border-radius:12px;padding:5px 6px;min-height:46px;text-align:left;font-size:13.5px;font-weight:700;line-height:1.1}
+.pk .dot{flex:none;width:30px;height:30px;border-radius:50%;display:block}
+.pk .dot svg{display:block}
+.pk .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pk.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;background:#f3f6f6}
+.pk.done .dot{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ok)}
+.tools{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;padding:0 2px}
+.tool{background:#fff;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px;min-height:46px}
+.tool.main-btn{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.tool:disabled{opacity:.45}
+.note{background:var(--card);border-left:6px solid var(--sun);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.42;position:relative;margin:0 2px}
+.note.bad{border-left-color:var(--tomato)}
+.note.good{border-left-color:var(--ok)}
+.note .x{position:absolute;right:6px;top:4px;background:none;border:0;font-size:20px;line-height:1;padding:6px 8px;opacity:.6}
+.note p{padding-right:22px}
+.clues{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:0 2px}
+.clues ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:7px;counter-reset:c}
+.clues li{counter-increment:c;display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.38}
+.clues li::before{content:counter(c);flex:none;width:24px;height:24px;border-radius:50%;background:#e3eaeb;font-family:var(--mono);font-size:12px;display:grid;place-items:center;margin-top:1px}
+.clues li.ok::before{content:"✓";background:var(--ok);color:#fff}
+.clues li.no::before{background:var(--tomato);color:#fff}
+.clues .tip{font-size:13px;opacity:.7;line-height:1.35}
+</style>
+<header class="hud"><div class="lvl"><small id="lvNum"></small><b id="lvTitle"></b></div>
+  <div class="right"><div class="dots" id="dots" aria-hidden="true"></div><button class="q" id="rulesBtn">Regole</button></div>
+</header>
+<div class="main" id="main">
+  <div id="board"></div>
+  <div class="picker" id="picker" role="radiogroup" aria-label="Persona da piazzare"></div>
+  <div class="tools">
+    <button class="tool" id="undoBtn">Annulla</button>
+    <button class="tool" id="hintBtn">Suggerimento</button>
+    <button class="tool main-btn" id="checkBtn">Verifica</button>
+  </div>
+  <div class="note" id="note" hidden role="status"><button class="x" id="noteX" aria-label="Chiudi">×</button><p id="noteText"></p></div>
+  <div class="clues">
+    <p class="mono" style="color:var(--tomato)">Indizi</p>
+    <ol id="clueList"></ol>
+    <p class="tip">Un indizio diventa verde quando le persone che nomina sono sulla piantina e lo rispettano, rosso se non lo rispettano.</p>
+  </div>
+</div>
+</section>
+
+<div id="modal" class="modal" hidden>
+<style>
+.modal{position:absolute;inset:0;z-index:10;background:rgba(14,22,38,.72);display:flex;align-items:flex-end;justify-content:center}
+.modal .card{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:20px 20px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:94%;overflow:auto;animation:rise .35s ease-out}
+.modal .tag{color:var(--tomato)}
+.rep{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.38}
+.rep li{background:#eef3f3;border-radius:10px;padding:8px 10px}
+.modal h2{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1;text-wrap:balance;margin-top:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:2px solid #b9c7ca;border-radius:12px;padding:12px 12px;font-weight:600;font-size:16px;min-height:48px}
+.opt.bad{border-color:var(--tomato);background:#fdeceb;animation:shake .4s}
+.opt.good{border-color:var(--ok);background:#dff3ea}
+.rmsg{font-size:15px;line-height:1.4;min-height:1.4em}
+.rmsg.good{color:#176a4d;font-weight:600}
+</style>
+<div class="card" role="dialog" aria-modal="true" aria-labelledby="rQ">
+  <p class="mono tag" id="rTag"></p>
+  <ul class="rep" id="rList"></ul>
+  <h2 id="rQ"></h2>
+  <div class="opts" id="rOpts"></div>
+  <p class="rmsg" id="rMsg" aria-live="polite"></p>
+  <button class="btn" id="rNext" hidden>Avanti</button>
+</div>
+</div>
+
+<!--REVEAL-->
+
+</div>
+
+<!-- Motore del puzzle e dati: questo blocco viene letto anche da solver.js -->
+<script id="core">
+/*CORE*/
+
+/* ===== I livelli =====
+   rooms: una stringa per riga, una lettera per cella; roomInfo: nome, al chiuso (in), finestre (win), stile del pavimento (s)
+   objects: arredi su cui non si può stare; features: si può stare sopra (sedie, panche, sdraio)
+   clues: testo mostrato (t) + condizioni verificate dal motore (f), vedi in cima a questo script
+   key: stanza dell'oggetto; chi ci sta (da solo) è la risposta alla domanda del livello */
+var LEVELS=/*LEVELS*/;
+</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var KEY="operazioneLaurea3livelli";
+var store={
+  get:function(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}},
+  set:function(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},
+  clear:function(){try{localStorage.removeItem(KEY)}catch(e){}}
+};
+function emptyGrid(N){var g=[];for(var r=0;r<N;r++){g.push([]);for(var c=0;c<N;c++)g[r].push("")}return g}
+function fresh(){return {lv:0,phase:"intro",levels:LEVELS.map(function(L){return {grid:emptyGrid(L.N),hist:[],sel:L.people[0].k,solved:false,answered:false}})}}
+var S=store.get();
+if(!S||!S.levels||S.levels.length!==LEVELS.length||S.levels.some(function(l,i){return !l.grid||l.grid.length!==LEVELS[i].N}))S=fresh();
+function save(){store.set(S)}
+var P,N,LS,SOL,PEOPLE;
+function setLevel(i){S.lv=i;P=LEVELS[i];N=P.N;LS=S.levels[i];SOL=Core.solve(P,P.clues,2)[0];PEOPLE={};P.people.forEach(function(p){PEOPLE[p.k]=p})}
+function show(id){$$(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
+var RULES=["Una sola persona per riga e una sola per colonna.","Nessuno può stare sugli arredi (pilastri, siepi, banchi, distributori...). Su sedie, panche e sdraio invece sì.","\"Accanto\" vuol dire sopra, sotto, a destra o a sinistra. \"In diagonale\" vuol dire in una delle quattro celle d'angolo vicine.","\"Più in alto\" e \"più a sinistra\" si riferiscono alla piantina, non ai piani dell'edificio.","Scegli una persona, poi tocca una cella: vuota, ✕, persona. Un altro tocco la svuota."];
+
+/* ---------- disegno ---------- */
+var M=20,Z=60;
+function X(c){return M+c*Z}function Y(r){return M+r*Z}
+var DEFS='<defs>'+
+ '<pattern id="pPiazza" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#e7dcc6"/><path d="M-10 130L130 -10M-70 70L70 -70M50 190L190 50" stroke="#bdb6a8" stroke-width="14"/><path d="M0 0H120M0 10H120M0 20H120M0 30H120M0 40H120M0 50H120M0 60H120M0 70H120M0 80H120M0 90H120M0 100H120M0 110H120" stroke="#d3c5aa" stroke-width="1"/></pattern>'+
+ '<pattern id="pPortico" width="30" height="15" patternUnits="userSpaceOnUse"><rect width="30" height="15" fill="#9aa0a3"/><path d="M0 0H30M15 0V15" stroke="#878d91" stroke-width="1"/></pattern>'+
+ '<pattern id="pLegno" width="60" height="8" patternUnits="userSpaceOnUse"><rect width="60" height="8" fill="#8d7d6a"/><path d="M0 8H60M22 0V8" stroke="#73644f" stroke-width="1.2"/></pattern>'+
+ '<pattern id="pGriglia" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#a9b0b5"/><path d="M0 0H8M0 0V8" stroke="#7f878d" stroke-width="1.4"/></pattern>'+
+ '<pattern id="pPrato" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#79b05a"/><path d="M2 4l1-2M8 10l1-2" stroke="#679c4a" stroke-width="1"/></pattern>'+
+ '<pattern id="pBeige" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e9dfcc"/><path d="M0 0H30M0 0V30" stroke="#d6c9b1" stroke-width="1"/></pattern>'+
+ '<pattern id="pCorr" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#e3dccd"/><path d="M0 0H40M20 0V10M0 10H40M10 10V20M30 10V20" stroke="#cfc6b3" stroke-width="1"/></pattern>'+
+ '<pattern id="pScuro" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#5d6268"/><path d="M0 0H30M0 0V30" stroke="#4d5257" stroke-width="1"/></pattern>'+
+ '<pattern id="pAcciaio" width="6" height="60" patternUnits="userSpaceOnUse"><rect width="6" height="60" fill="#c3c8cd"/><path d="M3 0V60" stroke="#b1b7bd" stroke-width="1"/></pattern>'+
+ '<pattern id="pBagno" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e4dccb"/><path d="M0 0H20M0 0V20" stroke="#cbbfa7" stroke-width="1"/></pattern>'+
+ '<pattern id="pVerde" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#3f4a46"/><path d="M0 0H30M0 0V30" stroke="#333c39" stroke-width="1"/></pattern>'+
+ '<pattern id="pTetto" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b8bcbd"/><circle cx="3" cy="3" r=".9" fill="#a2a7a9"/><circle cx="8" cy="7" r=".9" fill="#a2a7a9"/></pattern>'+
+ '</defs>';
+var FILL={piazza:"url(#pPiazza)",portico:"url(#pPortico)",legno:"url(#pLegno)",griglia:"url(#pGriglia)",prato:"url(#pPrato)",aula:"url(#pBeige)",corridoio:"url(#pCorr)",scuro:"url(#pScuro)",acciaio:"url(#pAcciaio)",bagno:"url(#pBagno)",verde:"url(#pVerde)",tetto:"url(#pTetto)"};
+var WALLTINT={verde:"#2fa560",rosso:"#c0392b",giallo:"#f2c230"};
+function g(x,y){return 'transform="translate('+x+' '+y+')"'}
+var OBJ={
+ colonna:'<circle cx="32" cy="33" r="15" fill="#000" opacity=".2"/><circle cx="30" cy="30" r="15" fill="#c9ced2" stroke="#7d868d" stroke-width="2.5"/><path d="M22 24a10 10 0 0 1 10-5" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>',
+ cestino:'<circle cx="30" cy="30" r="13" fill="#d7dadd" stroke="#6f777d" stroke-width="2.5"/><circle cx="30" cy="30" r="7" fill="#9aa1a6"/>',
+ scatola:'<rect x="11" y="13" width="38" height="34" rx="2" fill="#c9a272" stroke="#8a6a42" stroke-width="2"/><rect x="15" y="17" width="30" height="26" fill="#6b5440"/><path d="M21 40l3-14 5 6h2l5-6 3 14z" fill="#8a7a66"/><circle cx="27" cy="34" r="1.6" fill="#d8e48a"/><circle cx="33" cy="34" r="1.6" fill="#d8e48a"/>',
+ ciminiera:'<circle cx="33" cy="34" r="23" fill="#000" opacity=".2"/><circle cx="30" cy="30" r="23" fill="#a8553e" stroke="#6e3326" stroke-width="2.5"/><circle cx="30" cy="30" r="17" fill="none" stroke="#c9775c" stroke-width="3" stroke-dasharray="6 3"/><circle cx="30" cy="30" r="10" fill="#2e1a14"/>',
+ albero:'<circle cx="30" cy="30" r="21" fill="#e9e4da" stroke="#c9c2b4" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="#79b05a"/><circle cx="33" cy="33" r="13" fill="#000" opacity=".15"/><circle cx="30" cy="30" r="12" fill="#5a9447"/><circle cx="26" cy="26" r="6" fill="#74ad5c"/>',
+ lampione:'<circle cx="30" cy="30" r="5" fill="#3a3f45"/><circle cx="30" cy="30" r="15" fill="#ffe9a8" opacity=".35"/><circle cx="30" cy="30" r="8" fill="#f5f2e8" stroke="#3a3f45" stroke-width="2"/>',
+ siepe:'<path d="M6 34q4-20 18-16t14-8t16 12q4 16-10 20t-18 2t-16-4q-6-2-4-6z" fill="#3f7a3a" stroke="#2c5a2a" stroke-width="2"/><circle cx="20" cy="30" r="4" fill="#4f8f45"/><circle cx="36" cy="26" r="4" fill="#4f8f45"/><circle cx="40" cy="38" r="3" fill="#4f8f45"/>',
+ tavolo:'<circle cx="32" cy="33" r="19" fill="#000" opacity=".18"/><circle cx="30" cy="30" r="19" fill="#2f73c2" stroke="#1d4f8a" stroke-width="2.5"/><circle cx="24" cy="25" r="5" fill="#fff" opacity=".35"/>',
+ banco:'<rect x="4" y="16" width="52" height="28" rx="2" fill="#efe9dd" stroke="#a99a7c" stroke-width="2"/><rect x="12" y="22" width="14" height="9" rx="1" fill="#2a323a"/><rect x="34" y="23" width="10" height="13" fill="#fff" stroke="#b9b0a0"/>',
+ tavolino:'<circle cx="30" cy="30" r="18" fill="#fbfcfc" stroke="#7d868d" stroke-width="2.5"/>',
+ distributore:'<rect x="7" y="6" width="46" height="48" rx="3" fill="#585f66" stroke="#2a2f34" stroke-width="2"/><rect x="11" y="10" width="28" height="40" rx="2" fill="#dfeef3"/><path d="M11 20h28M11 30h28M11 40h28" stroke="#9fb6be" stroke-width="1.5"/><rect x="14" y="13" width="5" height="6" fill="#d9452f"/><rect x="22" y="13" width="5" height="6" fill="#2f9e76"/><rect x="30" y="23" width="5" height="6" fill="#f4a93d"/><rect x="16" y="33" width="5" height="6" fill="#2f6bb3"/><circle cx="46" cy="16" r="2.5" fill="#fff"/><rect x="42" y="36" width="8" height="10" rx="1" fill="#16233a"/>',
+ lavandino:'<rect x="10" y="8" width="40" height="22" rx="8" fill="#fff" stroke="#9aa1a6" stroke-width="2"/><circle cx="30" cy="20" r="3" fill="#9aa1a6"/><rect x="27" y="6" width="6" height="6" fill="#9aa1a6"/>',
+ cattedra:'<rect x="5" y="10" width="50" height="34" rx="3" fill="#a8743f" stroke="#7a5128" stroke-width="2"/><rect x="13" y="17" width="18" height="12" rx="1.5" fill="#2a323a"/><rect x="36" y="18" width="11" height="14" fill="#fbfcfc"/>',
+ condotto:'<rect x="5" y="8" width="50" height="44" rx="4" fill="#d5d9dc" stroke="#7d868d" stroke-width="2"/><circle cx="30" cy="30" r="13" fill="#b9bfc4" stroke="#7d868d" stroke-width="2"/><path d="M30 17v26M17 30h26" stroke="#8d959b" stroke-width="2"/>',
+ impianto:'<rect x="6" y="6" width="48" height="48" rx="3" fill="#9aa2a8" stroke="#5f676d" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="#6f777d"/><path d="M30 15v30M15 30h30M20 20l20 20M40 20l-20 20" stroke="#9aa2a8" stroke-width="2"/>'
+};
+var KEYART={
+ caffe:'<circle cx="30" cy="30" r="9" fill="#fff" stroke="#16233a" stroke-width="1.5"/><circle cx="30" cy="30" r="6" fill="#6b3f22"/><path d="M38 30h4" stroke="#16233a" stroke-width="2.5"/>',
+ pizza:'<rect x="15" y="15" width="30" height="30" fill="#f2ead8" stroke="#a7916a" stroke-width="1.5"/><path d="M22 38l8-18 8 18z" fill="#f0c25a" stroke="#c07a12"/><circle cx="29" cy="31" r="2" fill="#d9452f"/><circle cx="32" cy="35" r="2" fill="#d9452f"/>'
+};
+var FEAT={
+ sedia:'<rect x="19" y="21" width="22" height="20" rx="4" fill="#c48a56" stroke="#8f5a32" stroke-width="1.5"/><rect x="19" y="17" width="22" height="5" rx="2" fill="#8f5a32"/>',
+ poltrona:'<rect x="16" y="18" width="28" height="24" rx="6" fill="#2b8fcf" stroke="#1b5f8a" stroke-width="1.5"/><rect x="16" y="14" width="28" height="7" rx="3" fill="#1b5f8a"/>',
+ panca:'<rect x="6" y="18" width="48" height="24" rx="2" fill="#c9c4b8" stroke="#8f897b" stroke-width="2"/><path d="M6 30h48" stroke="#b4ae9f" stroke-width="1"/>',
+ sdraio:'<g transform="rotate(-12 30 30)"><rect x="20" y="8" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M20 16h20M20 26h20M20 36h20M20 46h20" stroke="#f4a93d" stroke-width="4"/></g>'
+};
+function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
+function boardSVG(L,opt){
+  opt=opt||{};var n=L.N,W=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+W+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS+'<rect width="'+W+'" height="'+W+'" fill="#e8eeef"/>';
+  for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+FILL[L.roomInfo[Core.roomAt(L,r,c)].s]+'"/>';
+  // fasce grigie della piazza (lastre più scure in diagonale, come nelle foto)
+  if(L.stripes)L.stripes.forEach(function(s){h+='<path d="'+s+'" stroke="#a9a59c" stroke-width="7" opacity=".55" fill="none"/>'});
+  var gr="";for(var i=0;i<=n;i++)gr+='M'+X(i)+' '+M+'V'+(M+n*Z)+'M'+M+' '+Y(i)+'H'+(M+n*Z);
+  h+='<path d="'+gr+'" stroke="#16233a" stroke-opacity=".16" stroke-width="1"/>';
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var f=Core.featAt(L,r,c);if(f)h+='<g '+g(X(c),Y(r))+'>'+FEAT[f]+'</g>'}
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var o=Core.objAt(L,r,c);if(o)h+='<g '+g(X(c),Y(r))+'>'+OBJ[o]+(L.keyArt&&L.keyCell===r+","+c?KEYART[L.keyArt]:"")+'</g>'}
+  // muri
+  var w="";
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var R=Core.roomAt(L,r,c);
+    if(c<n-1&&Core.roomAt(L,r,c+1)!==R)w+='M'+X(c+1)+' '+Y(r)+'V'+Y(r+1);
+    if(r<n-1&&Core.roomAt(L,r+1,c)!==R)w+='M'+X(c)+' '+Y(r+1)+'H'+X(c+1)}
+  h+='<path d="'+w+'" stroke="#16233a" stroke-width="3.5" stroke-linecap="square" fill="none"/>';
+  h+='<rect x="'+M+'" y="'+M+'" width="'+n*Z+'" height="'+n*Z+'" fill="none" stroke="#16233a" stroke-width="4"/>';
+  // pareti colorate dei balconcini e della sala verde, finestre a nastro, scritte
+  (L.walls||[]).forEach(function(wl){h+='<path d="'+wl.d+'" stroke="'+wl.c+'" stroke-width="'+(wl.w||6)+'" fill="none"/>'});
+  (L.windows||[]).forEach(function(d){h+='<path d="'+d+'" stroke="#16233a" stroke-width="7"/><path d="'+d+'" stroke="#9bd6f0" stroke-width="3.5"/>'});
+  var top="";if(L.extra)top+=L.extra;
+  // nomi delle stanze, sopra le persone
+  Object.keys(L.roomInfo).forEach(function(R){var I=L.roomInfo[R];if(!I.lab)return;var lc=I.lab,t=I.n.toUpperCase(),tw=t.length*5.6+8;
+    top+='<rect x="'+(X(lc[1])+3)+'" y="'+(Y(lc[0])+3)+'" width="'+tw+'" height="12" rx="3" fill="#16233a" opacity=".82"/><text x="'+(X(lc[1])+7)+'" y="'+(Y(lc[0])+12)+'" font-family="DM Mono,monospace" font-size="8.5" fill="#fff" letter-spacing=".5">'+t+'</text>'});
+  if(!opt.deco){
+    for(c=0;c<n;c++)h+='<text x="'+(X(c)+Z/2)+'" y="14" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+Core.L(c)+'</text>';
+    for(r=0;r<n;r++)h+='<text x="9" y="'+(Y(r)+Z/2+4)+'" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#4a5d6a">'+(r+1)+'</text>';
+    h+='<g id="marks"></g><g pointer-events="none">'+top+'</g><g id="hits">';
+    for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<g class="cell" data-r="'+r+'" data-c="'+c+'" tabindex="'+(Core.objAt(L,r,c)?-1:0)+'" role="gridcell"><rect class="hit" x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'"/></g>';
+    h+='</g>';
+  }else h+=top;
+  return h+'</svg>';
+}
+
+
+/* ---------- ritratti, disegnati dalle foto (stile piatto) ----------
+   hair: short | tousled | long | wavy | back | mid    glasses: amber | black | cat
+   face: mustache | goatee | stubble                 extra: hoops | stud | chain | necklace */
+var LOOK={
+ martina:{skin:"#f3d3ba",hair:"#e1bf78",style:"long",glasses:"black",shirt:"#efe8d6"},
+ manu:{skin:"#f0cfb4",hair:"#7a4529",style:"wavy",extra:"hoops",shirt:"#a9b39a"},
+ andrea:{skin:"#eac3a3",hair:"#2a1f1a",style:"side",w:8.8,glasses:"amber",face:"mustache",shirt:"#1e2226"},
+ gigione:{skin:"#efc8a6",hair:"#3a2a20",style:"short",w:11,glasses:"amber",face:"mustache",extra:"chain",shirt:"#2a3140",grin:true},
+ carmine:{skin:"#e8c2a2",hair:"#231914",style:"tousled",face:"goatee",shirt:"#3a2b25"},
+ matteo:{skin:"#e2b796",hair:"#1b1512",style:"short",face:"mustache",extra:"stud",shirt:"#1b1c20",grin:true},
+ camilla:{skin:"#f0d0b6",hair:"#151214",style:"back",extra:"hoops",shirt:"#1d1d22"},
+ serena:{skin:"#ecc7a8",hair:"#2b1d18",style:"back",glasses:"cat",shirt:"#8d9196",grin:true},
+ angelo:{skin:"#e6bd99",hair:"#221815",style:"short",face:"stubble",shirt:"#c9a77c"},
+ cristina:{skin:"#eecbb0",hair:"#6b4a33",style:"mid",extra:"necklace",shirt:"#1d1d22"},
+ conny:{skin:"#f0d2bb",hair:"#2d221d",style:"long",shirt:"#f4f4f2"}
+};
+function avatar(p,cx,cy,r,ring){
+  var L=LOOK[p.k]||{skin:"#eecbb0",hair:"#333",style:"short",shirt:"#555"},s=r/24,id="av"+p.k+Math.round(cx)+"_"+Math.round(cy);
+  var h='<g transform="translate('+cx+' '+cy+') scale('+s+')"><clipPath id="'+id+'"><circle r="24"/></clipPath><circle r="24" fill="'+p.c+'"/><g clip-path="url(#'+id+')">';
+  var long=L.style==="long"||L.style==="wavy"||L.style==="mid";
+  if(long)h+=L.style==="wavy"?'<path d="M-13 -6q-5 14 -2 28h30q3-14-2-28z" fill="'+L.hair+'"/><path d="M-15 6q-3 5 0 10M15 6q3 5 0 10" stroke="'+L.hair+'" stroke-width="4" fill="none"/>':'<path d="M-12 -6q-3 '+(L.style==="mid"?18:24)+' -1 '+(L.style==="mid"?22:30)+'h26q2-6 -1-'+(L.style==="mid"?22:30)+'z" fill="'+L.hair+'"/>';
+  if(L.style==="back")h+='<circle cx="0" cy="-12" r="7" fill="'+L.hair+'"/>';
+  h+='<path d="M-19 30q0-15 19-15t19 15z" fill="'+L.shirt+'"/><rect x="-4" y="5" width="8" height="10" fill="'+L.skin+'"/><path d="M-4 13q4 3 8 0" stroke="#000" stroke-opacity=".15" fill="none"/>';
+  if(L.extra==="chain")h+='<path d="M-5 16q5 5 10 0" stroke="#d8dde2" stroke-width="1.6" fill="none"/>';
+  if(L.extra==="necklace")h+='<path d="M-5 16q5 5 10 0" stroke="#e0b545" stroke-width="1.2" fill="none"/>';
+  var fw=L.w||9.5;h+='<ellipse cx="0" cy="-2" rx="'+fw+'" ry="11" fill="'+L.skin+'"/><circle cx="'+(-fw-.1)+'" cy="-1" r="2" fill="'+L.skin+'"/><circle cx="'+(fw+.1)+'" cy="-1" r="2" fill="'+L.skin+'"/>';
+  // capelli sopra
+  if(L.style==="short")h+='<path d="M-10 -5q-1-10 10-10.5t10 10.5q-4-5 -10-5t-10 5z" fill="'+L.hair+'"/>';
+  if(L.style==="side")h+='<path d="M-9.5 -4q-1-11 9.5-11.5t10 9q-6-4 -13-1q-3 1 -6.5 3.5z" fill="'+L.hair+'"/>';
+  if(L.style==="tousled")h+='<path d="M-11 -3q-2-12 11-12.5t11 10q-3-2 -5-1l-2-4l-3 4l-3-5l-3 5l-3-3z" fill="'+L.hair+'"/>';
+  if(L.style==="long"||L.style==="mid")h+='<path d="M-10.5 -2q-1-12 10.5-12.5t10.5 12.5q-3-8 -9-9q-4 4 -12 9z" fill="'+L.hair+'"/>';
+  if(L.style==="wavy")h+='<path d="M-11 0q-2-13 11-14t11 13q-5-9 -12-9q-4 3 -10 10z" fill="'+L.hair+'"/>';
+  if(L.style==="back")h+='<path d="M-10 -3q-1-11 10-11.5t10 11.5q-2-7 -10-7.5t-10 7.5z" fill="'+L.hair+'"/>';
+  // viso
+  if(L.face==="stubble"||L.face==="goatee")h+='<path d="M-8 3q1 9 8 9.5t8-9.5q-3 4 -8 4t-8-4z" fill="'+L.hair+'" opacity="'+(L.face==="goatee"?.55:.35)+'"/>';
+  if(L.face==="goatee")h+='<path d="M-2.5 7.5h5l-1 3.5h-3z" fill="'+L.hair+'" opacity=".8"/>';
+  h+='<circle cx="-3.6" cy="-1.5" r="1.15" fill="#1d1714"/><circle cx="3.6" cy="-1.5" r="1.15" fill="#1d1714"/>';
+  h+='<path d="M-3.3 -4.6h2.6M0.8 -4.6h2.6" stroke="'+(L.hair==="#e1bf78"?"#b39255":L.hair)+'" stroke-width="1" stroke-linecap="round"/>';
+  if(L.face==="mustache")h+='<path d="M-4.2 4.2q2.2-2 4.2-.6q2-1.4 4.2.6q-2.2.4-4.2-.4q-2 .8-4.2.4z" fill="'+L.hair+'"/>';
+  h+=L.grin?'<path d="M-3 5.6q3 3.2 6 0z" fill="#fff" stroke="#7a3b2e" stroke-width=".6"/>':'<path d="M-2.4 6q2.4 1.6 4.8 0" stroke="#7a3b2e" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+  if(L.glasses==="amber"||L.glasses==="black"){var fill=L.glasses==="amber"?"rgba(244,180,70,.45)":"rgba(255,255,255,.15)";
+    h+='<rect x="-7.6" y="-4.3" width="6.4" height="5" rx="1.4" fill="'+fill+'" stroke="#16120f" stroke-width="1.3"/><rect x="1.2" y="-4.3" width="6.4" height="5" rx="1.4" fill="'+fill+'" stroke="#16120f" stroke-width="1.3"/><path d="M-1.2 -2.4h2.4" stroke="#16120f" stroke-width="1.1"/>'}
+  if(L.glasses==="cat")h+='<path d="M-8.6 -5l6.6 .6q.4 4.6-3 4.8q-3.6 0-3.6-5.4zM8.6 -5l-6.6 .6q-.4 4.6 3 4.8q3.6 0 3.6-5.4z" fill="#8a2f55" stroke="#16120f" stroke-width="1"/>';
+  if(L.extra==="hoops")h+='<circle cx="-10" cy="3.4" r="1.8" fill="none" stroke="#e0b545" stroke-width="1"/><circle cx="10" cy="3.4" r="1.8" fill="none" stroke="#e0b545" stroke-width="1"/>';
+  if(L.extra==="stud")h+='<circle cx="10.2" cy="2" r="1" fill="#d8dde2"/>';
+  h+='</g><circle r="23" fill="none" stroke="'+(ring||"#fff")+'" stroke-width="'+(ring?3.6:2.4)+'"'+(ring?' stroke-dasharray="5 3"':'')+'/></g>';
+  return h;
+}
+function avatarSVG(p,size){return '<svg width="'+size+'" height="'+size+'" viewBox="-25 -25 50 50" aria-hidden="true">'+avatar(p,0,0,24)+'</svg>'}
+
+/* ---------- griglia ---------- */
+function positions(){var pos={};for(var r=0;r<N;r++)for(var c=0;c<N;c++){var v=LS.grid[r][c];if(v&&v!=="x")pos[v]=[r,c]}return pos}
+function conflicts(){var pos=positions(),bad={},ks=Object.keys(pos);
+  ks.forEach(function(a){ks.forEach(function(b){if(a<b&&(pos[a][0]===pos[b][0]||pos[a][1]===pos[b][1])){bad[a]=1;bad[b]=1}})});return bad}
+var lastSet=null;
+function renderMarks(){
+  var bad=conflicts(),h="";
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var v=LS.grid[r][c],cx=X(c)+Z/2,cy=Y(r)+Z/2,cell=document.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
+    if(v==="x"){h+='<path d="M'+(cx-11)+' '+(cy-11)+'L'+(cx+11)+' '+(cy+11)+'M'+(cx+11)+' '+(cy-11)+'L'+(cx-11)+' '+(cy+11)+'" stroke="#16233a" stroke-width="4" stroke-linecap="round" opacity=".75"/>';cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", esclusa")}
+    else if(v){var p=PEOPLE[v];
+      h+='<g class="tok"'+(lastSet===r+","+c?'':' style="animation:none"')+'><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="25" fill="#000" opacity=".25"/>'+avatar(p,cx,cy,26,bad[v]?"#d9452f":null)+'</g>';
+      cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
+    else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+P.objNames[ob].replace(/^(un|una|uno|il|la|l')\s?/,""):", vuota"))}
+  }
+  $("#marks").innerHTML=h;lastSet=null;
+}
+function renderPicker(){var pos=positions();
+  $("#picker").innerHTML=P.people.map(function(p){return '<button type="button" role="radio" aria-checked="'+(LS.sel===p.k)+'" class="pk'+(LS.sel===p.k?" sel":"")+(pos[p.k]?" done":"")+'" data-k="'+p.k+'"><span class="dot">'+avatarSVG(p,30)+'</span><span class="nm">'+esc(p.n)+'</span></button>'}).join("")}
+function renderClues(){var pos=positions();
+  $("#clueList").innerHTML=P.clues.map(function(cl){var st=Core.clueState(P,cl,pos);return '<li class="'+(st===true?"ok":st===false?"no":"")+'">'+esc(cl.t)+'</li>'}).join("")}
+function renderHud(){$("#lvNum").textContent="Livello "+(S.lv+1)+" di "+LEVELS.length;$("#lvTitle").textContent=P.title;
+  $("#dots").innerHTML=LEVELS.map(function(L,i){return '<i class="'+(S.levels[i].answered?"ok":i===S.lv?"cur":"")+'"></i>'}).join("")}
+function renderAll(){renderMarks();renderPicker();renderClues();renderHud();$("#undoBtn").disabled=!LS.hist.length}
+function note(msg,kind){$("#noteText").textContent=msg;$("#note").className="note"+(kind?" "+kind:"");$("#note").hidden=false}
+function hideNote(){$("#note").hidden=true}
+function tapCell(r,c){
+  if(LS.solved)return;
+  var ob=Core.objAt(P,r,c);
+  if(ob){note(Core.nm([r,c])+": qui c'è "+P.objNames[ob]+". Nessuno può starci.");return}
+  var v=LS.grid[r][c];LS.hist.push(JSON.stringify(LS.grid));if(LS.hist.length>200)LS.hist.shift();
+  if(v==="")LS.grid[r][c]="x";
+  else if(v==="x"){var old=positions()[LS.sel];if(old)LS.grid[old[0]][old[1]]="";LS.grid[r][c]=LS.sel;lastSet=r+","+c}
+  else LS.grid[r][c]="";
+  renderAll();save();
+}
+function undo(){if(!LS.hist.length)return;LS.grid=JSON.parse(LS.hist.pop());renderAll();save();hideNote()}
+
+/* ---------- suggerimento ---------- */
+function hint(){
+  var pos=positions(),ks=Object.keys(conflicts());
+  if(ks.length){note("Due persone sono sulla stessa riga o sulla stessa colonna: "+ks.map(function(k){return PEOPLE[k].n}).join(" e ")+". Ogni riga e ogni colonna ne può avere una sola.","bad");return}
+  var violated=[];P.clues.forEach(function(cl,i){if(Core.clueState(P,cl,pos)===false)violated.push(i+1)});
+  if(violated.length){note((violated.length>1?"Gli indizi "+violated.join(", ")+" non sono rispettati":"L'indizio "+violated[0]+" non è rispettato")+" dalle posizioni attuali. Parti da lì.","bad");return}
+  for(var k in pos)if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){note(PEOPLE[k].n+" in "+Core.nm(pos[k])+" per ora non contraddice niente, ma più avanti non regge. Togli quella pedina e riparti da un indizio sicuro.","bad");return}
+  for(var p in SOL){var s=SOL[p];if(LS.grid[s[0]][s[1]]==="x"){note("Hai escluso "+Core.nm(s)+", ma lì qualcuno ci deve stare. Togli la ✕.","bad");return}}
+  var d=Core.deduce(P,P.clues);
+  for(var i=0;i<d.steps.length;i++){var st=d.steps[i];if(!pos[st.p]){note("Prossimo passo: "+PEOPLE[st.p].n+". "+Core.explain(P,st,P.clues));LS.sel=st.p;save();renderPicker();return}}
+  note("Ci sono tutti. Premi Verifica.");
+}
+
+/* ---------- verifica e domanda del livello ---------- */
+function shakeBoard(){var b=$("#board");b.style.animation="none";void b.offsetWidth;b.style.animation="shake .4s"}
+function check(){
+  var pos=positions(),n=Object.keys(pos).length;
+  if(n<P.people.length){note("Mancano ancora "+(P.people.length-n)+(P.people.length-n===1?" persona.":" persone."),"bad");shakeBoard();return}
+  if(Object.keys(conflicts()).length){note("Due persone sono sulla stessa riga o colonna.","bad");shakeBoard();return}
+  var violated=[];P.clues.forEach(function(cl,i){if(Core.clueState(P,cl,pos)!==true)violated.push(i+1)});
+  if(violated.length){note("Qualcosa non torna: "+(violated.length>1?"gli indizi "+violated.join(", ")+" non sono rispettati.":"l'indizio "+violated[0]+" non è rispettato."),"bad");shakeBoard();return}
+  for(var k in SOL)if(pos[k][0]!==SOL[k][0]||pos[k][1]!==SOL[k][1]){note("Qualcosa non torna. Rileggi gli indizi.","bad");shakeBoard();return}
+  LS.solved=true;save();note("Tutti al loro posto.","good");setTimeout(openQ,700);
+}
+function roomName(k){return P.roomInfo[Core.roomAt(P,SOL[k][0],SOL[k][1])].n}
+function culprit(){return P.people.map(function(p){return p.k}).filter(function(k){return Core.roomAt(P,SOL[k][0],SOL[k][1])===P.key})[0]}
+function openQ(){
+  var done=false,last=S.lv===LEVELS.length-1;
+  $("#rTag").textContent="Livello "+(S.lv+1)+" · "+P.title;
+  $("#rList").innerHTML='<li>'+esc(P.keyText)+'</li>';
+  $("#rQ").textContent=P.question;$("#rMsg").textContent="";$("#rMsg").className="rmsg";$("#rNext").hidden=true;
+  var box=$("#rOpts");box.innerHTML="";
+  P.people.forEach(function(p){
+    var b=document.createElement("button");b.className="opt";b.type="button";b.innerHTML=avatarSVG(p,30)+'<span>'+esc(p.n)+'</span>';
+    b.addEventListener("click",function(){
+      if(done)return;
+      if(p.k===culprit()){done=true;b.classList.add("good");$("#rMsg").textContent=P.answer.replace("{x}",p.n);$("#rMsg").className="rmsg good";
+        $$(".opt").forEach(function(x){x.disabled=true});LS.answered=true;renderHud();
+        var nextI=S.lv+1;if(last)S.phase="reveal";else S.lv=nextI;save();
+        var nx=$("#rNext");nx.hidden=false;nx.textContent=last?"Avanti":"Livello successivo";
+        nx.onclick=function(){$("#modal").hidden=true;if(last)toReveal();else{setLevel(nextI);toPlay()}};nx.focus();
+      }else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("#rMsg").textContent=p.n+" è "+P.roomInfo[Core.roomAt(P,SOL[p.k][0],SOL[p.k][1])].at+". Guarda chi c'è "+P.roomInfo[P.key].at+".";$("#rMsg").className="rmsg"}
+    });box.appendChild(b);
+  });
+  $("#modal").hidden=false;$(".modal .card").scrollTop=0;
+}
+function openRules(){
+  $("#rTag").textContent="Regole";
+  $("#rList").innerHTML=RULES.concat(P.rulesExtra||[]).map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+  $("#rQ").textContent=P.question;$("#rOpts").innerHTML="";$("#rMsg").textContent="";
+  var nx=$("#rNext");nx.hidden=false;nx.textContent="Torna alla piantina";nx.onclick=function(){$("#modal").hidden=true};
+  $("#modal").hidden=false;
+}
+
+/* ---------- rivelazione (finale invariato) ---------- */
+function toReveal(){
+  show("reveal");$("#reveal").scrollTop=0;
+  var c=$("#confetti");c.innerHTML="";var cols=["#d9452f","#f4a93d","#2d8f95","#fbfcfc","#2f9e76"];
+  for(var n=0;n<26;n++){var d=document.createElement("i");d.style.left=(Math.random()*100)+"%";d.style.background=cols[n%cols.length];d.style.animationDuration=(3+Math.random()*3.5)+"s";d.style.animationDelay=(Math.random()*1.6)+"s";c.appendChild(d)}
+}
+
+/* ---------- avvio ---------- */
+function toPlay(){
+  show("play");hideNote();
+  $("#board").innerHTML=boardSVG(P);$("#main").scrollTop=0;
+  renderAll();
+  if(LS.solved&&!LS.answered)setTimeout(openQ,300);
+  else if(!LS.hist.length)note(P.intro);
+}
+$("#board").addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".cell");if(c)tapCell(+c.getAttribute("data-r"),+c.getAttribute("data-c"))});
+$("#board").addEventListener("keydown",function(e){var c=e.target.closest&&e.target.closest(".cell");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapCell(+c.getAttribute("data-r"),+c.getAttribute("data-c"))}});
+$("#picker").addEventListener("click",function(e){var b=e.target.closest(".pk");if(!b)return;LS.sel=b.getAttribute("data-k");save();renderPicker()});
+$("#undoBtn").addEventListener("click",undo);
+$("#hintBtn").addEventListener("click",hint);
+$("#checkBtn").addEventListener("click",check);
+$("#noteX").addEventListener("click",hideNote);
+$("#rulesBtn").addEventListener("click",openRules);
+$("#goBtn").addEventListener("click",function(){if(S.phase==="reveal"){toReveal();return}if(S.phase==="intro"){S.phase="play";save()}toPlay()});
+function reset(){store.clear();S=fresh();location.reload()}
+$("#resetBtn").addEventListener("click",reset);
+$("#replayBtn").addEventListener("click",reset);
+setLevel(Math.min(S.lv||0,LEVELS.length-1));
+$("#introArt").innerHTML=boardSVG(LEVELS[0],{deco:true}).replace('viewBox="0 0 '+(M+LEVELS[0].N*Z+4)+' '+(M+LEVELS[0].N*Z+4)+'"','viewBox="'+(M-2)+' '+(M+70)+' '+(LEVELS[0].N*Z+4)+' '+(LEVELS[0].N*Z*10/16)+'" preserveAspectRatio="xMidYMid slice"');
+var seen={},all=[];LEVELS.forEach(function(L){L.people.forEach(function(p){if(!seen[p.k]){seen[p.k]=1;all.push(p)}})});
+$("#cast").innerHTML=all.map(function(p){return "<div>"+avatarSVG(p,48)+"<span>"+esc(p.n)+"</span></div>"}).join("");
+$("#rulesIntro").innerHTML=RULES.map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+$("#lvList").innerHTML=LEVELS.map(function(L,i){return '<li class="'+(S.levels[i].answered?"ok":"")+'"><b>'+L.N+'×'+L.N+'</b>'+esc(L.title)+' · '+L.people.length+' persone</li>'}).join("");
+if(S.phase!=="intro"){$("#resetBtn").hidden=false;$("#goBtn").textContent="Continua"}
+})();
+</script>
+</body>
+</html>

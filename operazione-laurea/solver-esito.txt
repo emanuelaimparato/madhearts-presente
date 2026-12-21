@@ -1,44 +1,103 @@
-Puzzle: 6x6, 6 persone, 6 indizi
 
-Forza bruta: 60480 piazzamenti validi controllati
-  OK   soluzioni trovate: 1 (deve essere 1)
-  OK   il backtracking della pagina trova la stessa soluzione unica
+=== Livello 1 · Il cortile: 6x6, 6 persone, 7 indizi
+  OK   solver indipendente (9079 tentativi): 1 soluzioni (deve essere 1)
+  OK   il backtracking della pagina trova la stessa soluzione
+   1  .  . ##  . ## An 
+   2 Cm ##  .  .  .  . 
+   3 ##  . ##  . Mt  . 
+   4  . ##  . Ma ##  . 
+   5  . Gg  . ##  .  . 
+   6  . ## Mn  .  .  . 
+     A  B  C  D  E  F
+  OK   nella stanza dell'oggetto (pedana) c'è una sola persona: Andrea
+  OK   si risolve solo con deduzioni (6 passi, 2 per esclusione su riga o colonna)
+  Suggerimenti, nell'ordine:
+   1. Gigione non ha indizi diretti. Per l'indizio 5, Camilla può stare solo nella colonna A (A1 e A2). Quindi, per l'indizio 7, Gigione può stare solo nella colonna B (B1, B3 e B5). Se Gigione fosse in B1, per l'indizio 6 Matteo non avrebbe nessuna cella libera. B3 invece non regge con gli altri indizi. Resta B5.
+   2. Con l'indizio 1, Manu può stare solo in A4, C4, A6 e C6. Se Manu fosse in A4, per l'indizio 2 Martina non avrebbe nessuna cella libera. C4 invece non regge con gli altri indizi. Se Manu fosse in A6, per l'indizio 2 Martina non avrebbe nessuna cella libera. Resta C6.
+   3. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 4: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 4 tocca a Martina, e lì c'è una sola cella libera: D4.
+   4. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna F: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna F tocca ad Andrea, e lì c'è una sola cella libera: F1.
+   5. Con l'indizio 5, Camilla può stare solo in A1 e A2. A1 è sulla riga o sulla colonna di Andrea. Resta A2.
+   6. Restano libere solo la riga 3 e la colonna E, e manca solo Matteo. Quindi Matteo va in E3 (rispetta anche l'indizio 6).
+  Senza ciascun indizio:
+   1. 3 soluzioni  - Manu e Gigione sono in due celle vicine in diagonale.
+   2. 4 soluzioni  - Manu è nella colonna subito a sinistra di quella di Martina.
+   3. 2 soluzioni  - Martina è più in alto di Manu.
+   4. 19 soluzioni  - Andrea è nella stessa riga di un cestino.
+   5. 13 soluzioni  - Camilla non è sul prato ed è nella stessa colonna del lampione.
+   6. 2 soluzioni  - Matteo è più in alto di Gigione.
+   7. 3 soluzioni  - Camilla è nella colonna subito a sinistra di quella di Gigione.
 
-Soluzione:
-  1  . ##  .  . Ma ## 
-  2 Mn  .  .  . ##  . 
-  3  . ## G   . ##  . 
-  4  . P   . ##  . ## 
-  5 ##  . ## C   . ## 
-  6  . ##  .  .  . R  
-    A  B  C  D  E  F
-  Martina       E1  aula
-  Manu          A2  terrazza
-  la Guida      C3  corridoio
-  il Pizzaiolo  B4  cortile
-  il Custode    D5  cortile
-  la Relatrice  F6  piazzetta
+=== Livello 2 · Il primo piano: 7x7, 7 persone, 11 indizi
+  OK   solver indipendente (54888 tentativi): 1 soluzioni (deve essere 1)
+  OK   il backtracking della pagina trova la stessa soluzione
+   1  .  .  .  . Co  . ## 
+   2 Ag ## ##  .  . ##  . 
+   3  .  . Mt  .  .  .  . 
+   4  . ## ##  .  . ## Ma 
+   5  . Se  .  .  .  .  . 
+   6  .  .  . Mn  .  .  . 
+   7 ##  .  . ##  . Ca  . 
+     A  B  C  D  E  F  G
+  OK   nella stanza dell'oggetto (sala verde) c'è una sola persona: Conny
+  OK   si risolve solo con deduzioni (7 passi, 3 per esclusione su riga o colonna)
+  Suggerimenti, nell'ordine:
+   1. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna A: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna A tocca ad Angelo, e lì c'è una sola cella libera: A2.
+   2. Con gli indizi 2 e 3, Conny può stare solo in E1 e F1. F1 invece non regge con gli altri indizi. Resta E1.
+   3. Con l'indizio 4, Matteo può stare solo in una parte della piantina. Togli le righe e le colonne già occupate. Per l'indizio 7, Serena può stare solo nella colonna B (B3, B5, B6 e B7). Quindi, per l'indizio 11, Matteo può stare solo in C3. Resta C3.
+   4. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 4: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 4 tocca a Martina, e lì c'è una sola cella libera: G4.
+   5. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna D: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna D tocca a Manu, e lì c'è una sola cella libera: D6.
+   6. Con gli indizi 6, 7 e 8, Serena può stare solo in B5. Resta B5.
+   7. Restano libere solo la riga 7 e la colonna F, e manca solo Carmine. Quindi Carmine va in F7 (rispetta anche gli indizi 9 e 10).
+  Senza ciascun indizio:
+   1. 11 soluzioni  - Angelo è accanto a un banco.
+   2. 4 soluzioni  - Conny è in una stanza senza finestre.
+   3. 11 soluzioni  - Conny è più in alto di Angelo.
+   4. 7 soluzioni  - Angelo è nella stessa stanza di Matteo.
+   5. 13 soluzioni  - Martina è nella stessa colonna di un cestino.
+   6. 3 soluzioni  - Serena è più a sinistra di Manu.
+   7. 8 soluzioni  - Angelo è nella colonna subito a sinistra di quella di Serena.
+   8. 10 soluzioni  - Serena è nella riga subito sopra quella di Manu.
+   9. 13 soluzioni  - Conny è nella colonna subito a sinistra di quella di Carmine.
+   10. ancora unica  - Martina è nella stessa stanza di Carmine.
+   11. 5 soluzioni  - Serena è nella colonna subito a sinistra di quella di Matteo.
 
-Storia:
-  OK   nella stanza del caricabatterie c'è solo manu
-  OK   dall'alto in basso: Guida (riga 3), Pizzaiolo (4), Custode (5)
-  OK   1/1/2027 è venerdì, 3/1/2027 è domenica
+=== Livello 3 · L'ultimo piano: 8x8, 8 persone, 14 indizi
+  OK   solver indipendente (952623 tentativi): 1 soluzioni (deve essere 1)
+  OK   il backtracking della pagina trova la stessa soluzione
+   1 Cm  . ##  .  .  .  . ## 
+   2  .  .  . Mn ## ## ##  . 
+   3 ##  .  .  .  .  .  . Ag 
+   4  . Ma  .  .  .  .  . ## 
+   5  .  .  .  . ## Ca  .  . 
+   6  . ##  .  .  .  . Gg  . 
+   7  . ## Se  .  .  . ##  . 
+   8  .  .  . ## Cr  .  .  . 
+     A  B  C  D  E  F  G  H
+  OK   nella stanza dell'oggetto (balconcino giallo) c'è una sola persona: Gigione
+  OK   si risolve solo con deduzioni (8 passi, 3 per esclusione su riga o colonna)
+  Suggerimenti, nell'ordine:
+   1. Con l'indizio 1, Serena può stare solo in A7, C7, D7, B8, C8 e E8. Se Serena fosse in A7, per l'indizio 2 Martina non avrebbe nessuna cella libera. D7 invece non regge con gli altri indizi. Se Serena fosse in B8, per l'indizio 13 Cristina non avrebbe nessuna cella libera. Se Serena fosse in C8, per l'indizio 13 Cristina non avrebbe nessuna cella libera. Se Serena fosse in E8, per l'indizio 13 Cristina non avrebbe nessuna cella libera. Resta C7.
+   2. Con l'indizio 2, Martina può stare solo in B1, B2, B3, B4, B5 e B8. B1 invece non regge con gli altri indizi. B2 invece non regge con gli altri indizi. B3 invece non regge con gli altri indizi. B5 invece non regge con gli altri indizi. Se Martina fosse in B8, per l'indizio 3 Carmine non avrebbe nessuna cella libera. Resta B4.
+   3. Con gli indizi 3 e 4, Carmine può stare solo in A5, C5, D5, F5, G5 e H5. C5 è sulla riga o sulla colonna di Serena. Se Carmine fosse in A5, per l'indizio 6 Gigione non avrebbe nessuna cella libera. D5 invece non regge con gli altri indizi. G5 invece non regge con gli altri indizi. Se Carmine fosse in H5, per l'indizio 6 Gigione non avrebbe nessuna cella libera. Resta F5.
+   4. Con gli indizi 5 e 6, Gigione può stare solo in G6. Resta G6.
+   5. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 3: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 3 tocca ad Angelo, e lì c'è una sola cella libera: H3.
+   6. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna D: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna D tocca a Manu, e lì c'è una sola cella libera: D2.
+   7. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 1: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 1 tocca a Camilla, e lì c'è una sola cella libera: A1.
+   8. Restano libere solo la riga 8 e la colonna E, e manca solo Cristina. Quindi Cristina va in E8 (rispetta anche gli indizi 12 e 13).
+  Senza ciascun indizio:
+   1. 4 soluzioni  - Serena è accanto a un condotto dell'aria.
+   2. 4 soluzioni  - Martina è nella colonna subito a sinistra di quella di Serena.
+   3. 4 soluzioni  - Carmine e Martina sono in stanze diverse.
+   4. 4 soluzioni  - Martina è nella riga subito sopra quella di Carmine.
+   5. 4 soluzioni  - Gigione è nella stessa riga di un pilastro.
+   6. 4 soluzioni  - Carmine è nella colonna subito a sinistra di quella di Gigione.
+   7. 2 soluzioni  - Gigione è nella colonna subito a sinistra di quella di Angelo.
+   8. 6 soluzioni  - Manu è accanto a un banco.
+   9. ancora unica  - Manu è più a sinistra di Angelo.
+   10. ancora unica  - Manu è nella riga subito sopra quella di Angelo.
+   11. 3 soluzioni  - Camilla è più a sinistra di Serena.
+   12. ancora unica  - Cristina è più a sinistra di Angelo.
+   13. 6 soluzioni  - Serena è nella riga subito sopra quella di Cristina.
+   14. ancora unica  - Carmine e Manu sono in stanze diverse.
 
-Deduzione passo passo (testo del pulsante Suggerimento):
-  1. Con l'indizio 1, la Relatrice può stare solo in F6. Resta F6.
-  2. Con l'indizio 2, Martina può stare solo in E1 e F2. F2 è sulla riga o sulla colonna della Relatrice. Resta E1.
-  3. Con l'indizio 3, il Custode può stare solo in D5 e D6. D6 è sulla riga o sulla colonna della Relatrice. Resta D5.
-  4. Con l'indizio 4, il Pizzaiolo può stare solo in B4, C4, B5, D5, C6 e D6. B5, D5, C6 e D6 sono sulla riga o sulla colonna del Custode e della Relatrice. Se il Pizzaiolo fosse in C4, per l'indizio 5 la Guida non avrebbe nessuna cella libera. Resta B4.
-  5. Con l'indizio 5, la Guida può stare solo in C3. Resta C3.
-  6. Restano libere solo la riga 2 e la colonna A, e manca solo Manu. Quindi Manu va in A2 (rispetta anche l'indizio 6).
-  OK   si risolve solo con deduzioni, senza tirare a indovinare
-
-Senza ciascun indizio:
-  1. 12 soluzioni  - La Relatrice è seduta su una panchina della piazzetta.
-  2. 2 soluzioni  - Martina è in una stanza con le finestre, accanto alla cattedra.
-  3. 3 soluzioni  - Il Custode è all'aperto, nella stessa colonna della ciminiera.
-  4. ancora unica (indizio di conferma)  - Il Pizzaiolo è nella stessa stanza del Custode.
-  5. 3 soluzioni  - La Guida è al chiuso, nella colonna subito a destra di quella del Pizzaiolo.
-  6. ancora unica (indizio di conferma)  - Manu non è nel corridoio.
-
-ESITO: puzzle valido, soluzione unica e deducibile
+ESITO: tutti i livelli hanno soluzione unica e si risolvono per deduzione
