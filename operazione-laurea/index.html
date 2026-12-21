@@ -935,17 +935,12 @@ var LEVELS=[
     "d": "M264 24H436V196H324V136H264Z"
    },
    {
-    "c": "#3fbf5a",
-    "w": 5,
-    "d": "M25 266V434"
-   },
-   {
     "c": "#7cc242",
     "w": 4,
     "d": "M315 268V372"
    }
   ],
-  "decor": "<rect x=\"206\" y=\"368\" width=\"108\" height=\"8\" rx=\"1.5\" fill=\"#d7eef6\" stroke=\"#8fa3ad\"/><path d=\"M214 375l5-6M222 375l5-6M280 375l5-6\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M206 268V362\" stroke=\"#c3c8cd\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
+  "decor": "<g transform=\"translate(80 440) scale(1 -1)\"><rect x=\"1\" y=\"1\" width=\"58\" height=\"50\" fill=\"#f3efe4\"/><rect x=\"20\" y=\"4\" width=\"20\" height=\"8\" rx=\"2\" fill=\"#fff\" stroke=\"#9aa1a6\" stroke-width=\"1.5\"/><ellipse cx=\"30\" cy=\"24\" rx=\"9\" ry=\"11\" fill=\"#fff\" stroke=\"#9aa1a6\" stroke-width=\"1.5\"/><ellipse cx=\"30\" cy=\"25\" rx=\"5\" ry=\"7\" fill=\"#d7eef6\"/><path d=\"M2 2V52\" stroke=\"#2f9e5a\" stroke-width=\"4\"/><path d=\"M2 52H8M48 52H59\" stroke=\"#2f9e5a\" stroke-width=\"4\"/><path d=\"M8 52L42 64\" stroke=\"#2f9e5a\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"36\" cy=\"59\" r=\"1.8\" fill=\"#e8eef0\"/></g><rect x=\"206\" y=\"368\" width=\"108\" height=\"8\" rx=\"1.5\" fill=\"#d7eef6\" stroke=\"#8fa3ad\"/><path d=\"M214 375l5-6M222 375l5-6M280 375l5-6\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M206 268V362\" stroke=\"#c3c8cd\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
   "keyArt": "caffe",
   "keyCell": "1,5",
   "keyText": "Sul tavolino della sala verde c'è un caffè del distributore, ancora caldo.",
@@ -1385,7 +1380,7 @@ var FEAT={
 };
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
 function boardSVG(L,opt){
-  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+12,H=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+H+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+H+'" fill="#e8eeef"/>';
+  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+4,H=W,r,c,h='<svg viewBox="0 0 '+W+' '+H+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+H+'" fill="#e8eeef"/>';
   for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+FILL[L.roomInfo[Core.roomAt(L,r,c)].s]+'"/>';
   // fasce grigie della piazza (lastre più scure in diagonale, come nelle foto)
   if(L.stripes)L.stripes.forEach(function(s){h+='<path d="'+s+'" stroke="#a9a59c" stroke-width="7" opacity=".55" fill="none"/>'});
@@ -1404,8 +1399,7 @@ function boardSVG(L,opt){
   (L.walls||[]).forEach(function(wl){h+='<path d="'+wl.d+'" stroke="'+wl.c+'" stroke-width="'+(wl.w||6)+'" fill="none"/>'});
   if(L.decor)h+=L.decor;
   (L.windows||[]).forEach(function(d){h+='<path d="'+d+'" stroke="#16233a" stroke-width="7"/><path d="'+d+'" stroke="#9bd6f0" stroke-width="3.5"/>'});
-  // lato sinistro blu e lato destro arancione, come le parole negli indizi
-  h+='<rect x="12.5" y="'+(M-2)+'" width="5.5" height="'+(n*Z+4)+'" rx="2.5" fill="#2563c9"/><rect x="'+(M+n*Z+3.5)+'" y="'+(M-2)+'" width="5.5" height="'+(n*Z+4)+'" rx="2.5" fill="#d06a00"/>';
+  // SX e DX negli angoli in alto, dello stesso colore delle parole negli indizi
   h+='<text x="10" y="13" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="9.5" fill="#2563c9">SX</text><text x="'+(W-1)+'" y="13" text-anchor="end" font-family="Figtree,sans-serif" font-weight="800" font-size="9.5" fill="#d06a00">DX</text>';
   var top="";if(L.extra)top+=L.extra;
   // nomi delle stanze, sopra le persone

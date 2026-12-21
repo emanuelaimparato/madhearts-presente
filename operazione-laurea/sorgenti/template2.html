@@ -351,7 +351,7 @@ var FEAT={
 };
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
 function boardSVG(L,opt){
-  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+12,H=M+n*Z+4,r,c,h='<svg viewBox="0 0 '+W+' '+H+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+H+'" fill="#e8eeef"/>';
+  opt=opt||{};var u="_"+(++UID),FILL=fills(u),n=L.N,W=M+n*Z+4,H=W,r,c,h='<svg viewBox="0 0 '+W+' '+H+'"'+(opt.deco?' aria-hidden="true"':' role="grid" aria-label="Piantina, griglia '+n+' per '+n+'"')+'>'+DEFS.replace(/id="(p\w+)"/g,'id="$1'+u+'"')+'<rect width="'+W+'" height="'+H+'" fill="#e8eeef"/>';
   for(r=0;r<n;r++)for(c=0;c<n;c++)h+='<rect x="'+X(c)+'" y="'+Y(r)+'" width="'+Z+'" height="'+Z+'" fill="'+FILL[L.roomInfo[Core.roomAt(L,r,c)].s]+'"/>';
   // fasce grigie della piazza (lastre più scure in diagonale, come nelle foto)
   if(L.stripes)L.stripes.forEach(function(s){h+='<path d="'+s+'" stroke="#a9a59c" stroke-width="7" opacity=".55" fill="none"/>'});
@@ -370,8 +370,7 @@ function boardSVG(L,opt){
   (L.walls||[]).forEach(function(wl){h+='<path d="'+wl.d+'" stroke="'+wl.c+'" stroke-width="'+(wl.w||6)+'" fill="none"/>'});
   if(L.decor)h+=L.decor;
   (L.windows||[]).forEach(function(d){h+='<path d="'+d+'" stroke="#16233a" stroke-width="7"/><path d="'+d+'" stroke="#9bd6f0" stroke-width="3.5"/>'});
-  // lato sinistro blu e lato destro arancione, come le parole negli indizi
-  h+='<rect x="12.5" y="'+(M-2)+'" width="5.5" height="'+(n*Z+4)+'" rx="2.5" fill="#2563c9"/><rect x="'+(M+n*Z+3.5)+'" y="'+(M-2)+'" width="5.5" height="'+(n*Z+4)+'" rx="2.5" fill="#d06a00"/>';
+  // SX e DX negli angoli in alto, dello stesso colore delle parole negli indizi
   h+='<text x="10" y="13" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="9.5" fill="#2563c9">SX</text><text x="'+(W-1)+'" y="13" text-anchor="end" font-family="Figtree,sans-serif" font-weight="800" font-size="9.5" fill="#d06a00">DX</text>';
   var top="";if(L.extra)top+=L.extra;
   // nomi delle stanze, sopra le persone
