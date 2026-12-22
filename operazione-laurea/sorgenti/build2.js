@@ -52,7 +52,6 @@ var EXTRA=[
   objNames:{colonna:"un pilastro",cestino:"un cestino",alloro:"la corona d'alloro",ciminiera:"la ciminiera della Cirio",albero:"un'aiuola con un albero",lampione:"un lampione",siepe:"una siepe",scale:"la scala per il parcheggio",tavolo:"il tavolo blu"},
   extra:''+
         '<path d="M'+(M+2)+' '+(M+2)+'H'+(X(3)-2)+'" stroke="#4b5257" stroke-width="7"/>',
-  letter:"3,4",letterHint:"Sul tavolo blu del cortile c'è un foglietto piegato.",
   keyText:"Sulla pedana di legno qualcuno ha lasciato una corona d'alloro. Per ora è in prestito.",
   question:"Chi è sulla pedana con la corona d'alloro?",answer:"Sulla pedana c'è solo {x}.",
   intro:"Il cortile visto dall'alto: la piazza a lastre, i prati con le siepi, la ciminiera della Cirio, i grigliati, la pedana di legno e la scala che scende al parcheggio. Sei persone da rimettere al loro posto.",
@@ -64,6 +63,7 @@ var EXTRA=[
          {c:"#7cc242",w:4,d:'M'+(X(5)-5)+' '+(Y(4)+8)+'V'+(Y(6)-8)}],
 decor:(function(){var x=0,y=0;return '<g transform="translate('+X(1)+' '+Y(7)+') scale(1 -1)">'+'<rect x="'+(x+1)+'" y="'+(y+1)+'" width="'+(Z-2)+'" height="'+(Z-10)+'" fill="#f3efe4"/>'+'<rect x="'+(x+20)+'" y="'+(y+4)+'" width="20" height="8" rx="2" fill="#fff" stroke="#9aa1a6" stroke-width="1.5"/>'+'<ellipse cx="'+(x+30)+'" cy="'+(y+24)+'" rx="9" ry="11" fill="#fff" stroke="#9aa1a6" stroke-width="1.5"/>'+'<ellipse cx="'+(x+30)+'" cy="'+(y+25)+'" rx="5" ry="7" fill="#d7eef6"/>'+'<path d="M'+(x+2)+' '+(y+2)+'V'+(y+Z-8)+'" stroke="#2f9e5a" stroke-width="4"/>'+'<path d="M'+(x+2)+' '+(y+Z-8)+'H'+(x+8)+'M'+(x+Z-12)+' '+(y+Z-8)+'H'+(x+Z-1)+'" stroke="#2f9e5a" stroke-width="4"/>'+'<path d="M'+(x+8)+' '+(y+Z-8)+'L'+(x+42)+' '+(y+Z+4)+'" stroke="#2f9e5a" stroke-width="5" stroke-linecap="round"/>'+'<circle cx="'+(x+36)+'" cy="'+(y+Z-1)+'" r="1.8" fill="#e8eef0"/></g>'})()+'<rect x="'+(X(3)+6)+'" y="'+(Y(6)-12)+'" width="'+(2*Z-12)+'" height="8" rx="1.5" fill="#d7eef6" stroke="#8fa3ad"/><path d="M'+(X(3)+14)+' '+(Y(6)-5)+'l5-6M'+(X(3)+22)+' '+(Y(6)-5)+'l5-6M'+(X(4)+20)+' '+(Y(6)-5)+'l5-6" stroke="#fff" stroke-width="1.6"/><path d="M'+(X(3)+6)+' '+(Y(4)+8)+'V'+(Y(6)-18)+'" stroke="#c3c8cd" stroke-width="2.5" stroke-linecap="round"/>',
   keyArt:"caffe",keyCell:"1,5",
+  letter:"1,5",letterHint:"Sul tavolino della sala verde c'è anche un foglietto piegato.",
   keyText:"Sul tavolino della sala verde c'è un caffè del distributore, ancora caldo.",
   question:"Di chi è il caffè?",answer:"Nella sala verde c'è solo {x}: il caffè è suo.",
   intro:"Il primo piano: l'aula con le finestre a nastro, il corridoio con i distributori, gli ascensori, i bagni e la sala verde. Sette persone.",

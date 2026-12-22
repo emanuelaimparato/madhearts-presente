@@ -150,9 +150,7 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--sun);outline-of
 .letter .close{position:sticky;top:12px;display:block;margin:12px 14px -56px auto;z-index:2;background:#16233a;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:16px;min-height:44px}
 .btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
 .modal .card .btn+.btn{margin-top:-2px}
-.lpulse{animation:lp 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes lp{0%,100%{transform:scale(.88);opacity:.85}50%{transform:scale(1.12);opacity:.15}}
-@media (prefers-reduced-motion:reduce){.letter{animation:none}.lpulse{animation:none}}
+@media (prefers-reduced-motion:reduce){.letter{animation:none}}
 </style>
 <button class="close" id="letterX">Chiudi</button>
 <div class="sheet"><div id="letterBody"></div></div>
@@ -379,9 +377,9 @@ var FEAT={
  sdraio:'<g transform="rotate(-12 30 30)"><rect x="20" y="8" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M20 16h20M20 26h20M20 36h20M20 46h20" stroke="#f4a93d" stroke-width="4"/></g>'
 };
 function letterSVG(read){
-  var h='<g transform="rotate(-9 30 30)"><rect x="17" y="21" width="28" height="20" rx="1.5" fill="#000" opacity=".2" transform="translate(1.5 2)"/>';
-  if(read)return h+'<rect x="15" y="14" width="30" height="33" rx="1.5" fill="#fffdf6" stroke="#b9ad8f" stroke-width="1.3"/><path d="M20 22h20M20 28h20M20 34h20M20 40h12" stroke="#c9bd9c" stroke-width="1.4"/></g>';
-  return h+'<rect x="17" y="21" width="28" height="20" rx="1.5" fill="#fffdf6" stroke="#b9ad8f" stroke-width="1.3"/><path d="M17 27.5h28M17 34.5h28" stroke="#d9cfb2" stroke-width="1.2"/><path d="M17 21l14 7l14-7" fill="none" stroke="#cfc4a4" stroke-width="1.1"/></g><circle class="lpulse" cx="30" cy="30" r="25" fill="none" stroke="#d9452f" stroke-width="2.2"/>';
+  // piccolo foglio piegato appoggiato sul bordo del tavolino, senza alcun segnale
+  var h='<g transform="rotate(-16 34 42)"><rect x="28.5" y="38.5" width="12" height="8" rx="1" fill="#000" opacity=".22"/><rect x="28" y="38" width="12" height="8" rx="1" fill="#fffdf6" stroke="#b9ad8f" stroke-width=".9"/>';
+  return h+(read?'<path d="M30.5 41h7M30.5 43.5h5" stroke="#cfc4a4" stroke-width=".8"/>':'<path d="M28 40.7h12M28 43.4h12" stroke="#d9cfb2" stroke-width=".7"/>')+'</g>';
 }
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
 function boardSVG(L,opt){
@@ -489,7 +487,7 @@ function renderMarks(){
     else if(v){var p=PEOPLE[v];
       h+='<g class="tok"'+(lastSet===r+","+c?'':' style="animation:none"')+'><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="25" fill="#000" opacity=".25"/>'+avatar(p,cx,cy,26,bad[v]?"#d9452f":null)+'</g>';
       cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
-    else if(cell&&P.letter===r+","+c)cell.setAttribute("aria-label",Core.nm([r,c])+", foglietto piegato sul tavolo. Tocca per aprirlo");
+    else if(cell&&P.letter===r+","+c)cell.setAttribute("aria-label",Core.nm([r,c])+", tavolino con un foglietto piegato");
     else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+P.objNames[ob].replace(/^(un|una|uno|il|la|l')\s?/,""):", vuota"))}
   }
   $("#marks").innerHTML=h;lastSet=null;
@@ -608,7 +606,7 @@ $("#mapAgain").addEventListener("click",function(){drawTour(false)});
 
 /* ---------- lettera per Martina ---------- */
 // Il testo della lettera va qui. Per andare a capo basta un invio; una riga vuota separa i paragrafi.
-var LETTERA="21/12/2026\n\nLa laurea più difficile alla quale sia mai stata.\nE non è difficile capire perché.\n\nMi hanno presa in giro che fossi stanca oggi: provavo solo a non piangere.\nHo messo piede in aula, ti ho vista lì seduta, un posto vuoto accanto, doveva essere il mio.\n\nPer un attimo c’ero anche io, un bel vestito e una tesi stretta tra le mani, lo stesso sorriso che nasconde l’ansia, le stesse unghie tra i denti.\n\nQualche giorno fa ho trovato un tuo vecchio messaggio in cui dicevi una cosa simile, ti chiedevi perché non avessi fatto anche tu l’academy, non per l’academy in sé, ma per continuare a stare e “fare” con me.\n\nLa sintesi perfetta della nostra amicizia: il desiderio costante di vedersi e stare insieme e la totale incapacità di incrociare i calendari.\n\nA te, Marti, che hai dimostrato ancora una volta quanto vali, all’orgoglio che mi riempie quando ti ascolto, alla persona che due anni fa non sognavi nemmeno di essere, alla determinazione di chi, come te, crede in ciò che fa in un modo così genuino e naturale da sembrare quasi scontato.\n\nAlle lacrime che questa laurea ti è costatata e a tutti i momenti ancora più folli che ti donerà.\n\nAl camino, alla fiamma e a chi quel giorno ha deciso che la termodinamica potevamo capirla solo insieme.\n\nA chi mi impedisce di abbandonare tutto ogni volta che mi parla dei suoi aghi e dei suoi esperimenti, l’unica che ancora mi ricorda perché ho scelto questa strada.\n\nA te, che senza saperlo sei stata la mia salvezza, mi dai quella forza che dici di vedere in me semplicemente stando insieme.\n\nA te che brilli nel buio (letteralmente a volte) facendoti strada da sola, tra uno sclero, un esaurimento e un piantino solitario, e arrivi dove vuoi, come vuoi.\n\nE se non lo vedi, se non ci credi, credi in me che credo in te senza mai il minimo dubbio.\n\nA te, la mia pazza scintillante, auguro tutto il bene che sono in grado di immaginare ♥️\n\n\n(Ora vedi come devi fare, hai un’altra laurea da prendere entro marzo)";
+var LETTERA="21/12/2026\n\nLa laurea più difficile alla quale sia mai stata.\nE non è difficile capire perché.\n\nMi hanno presa in giro che fossi stanca oggi: provavo solo a non piangere.\nHo messo piede in aula, ti ho vista lì seduta, un posto vuoto accanto.\n\nPer un attimo c’ero anche io, un bel vestito e una tesi stretta tra le mani, lo stesso sorriso che nasconde l’ansia, le stesse unghie tra i denti.\n\nQualche giorno fa ho trovato un tuo vecchio messaggio in cui dicevi una cosa simile, ti chiedevi perché non avessi fatto anche tu l’academy, non per l’academy in sé, ma per continuare a stare e “fare” con me.\n\nLa sintesi perfetta della nostra amicizia: il desiderio costante di vedersi e stare insieme e la totale incapacità di incrociare i calendari.\n\nA te, Marti, che hai dimostrato ancora una volta quanto vali, all’orgoglio che mi riempie quando ti ascolto, alla persona che due anni fa non sognavi nemmeno di essere, alla determinazione di chi, come te, crede in ciò che fa in un modo così genuino e naturale da sembrare quasi scontato.\n\nAlle lacrime che questa laurea ti è costata e a tutti i momenti ancora più folli che ti donerà.\n\nAl camino, alla fiamma e a chi quel giorno ha deciso che la termodinamica potevamo capirla solo insieme.\n\nA chi mi impedisce di abbandonare tutto ogni volta che mi parla dei suoi aghi e dei suoi esperimenti: l’unica che ancora mi ricorda perché ho scelto questa strada.\n\nA te, che senza saperlo sei stata la mia salvezza, mi dai quella forza che dici di vedere in me semplicemente stando insieme.\n\nA te che brilli nel buio (letteralmente a volte) facendoti strada da sola, tra uno sclero, un esaurimento e un piantino solitario, e arrivi dove vuoi, come vuoi.\n\nE se non lo vedi, se non ci credi, credi in me che credo in te senza mai il minimo dubbio.\n\nA te, la mia pazza scintillante, auguro tutto il bene che sono in grado di immaginare ♥️\n\n\n(Ora vedi come devi fare, hai un’altra laurea da prendere entro marzo)";
 function openLetter(){
   S.read[S.lv]=true;save();
   $("#letterBody").textContent=LETTERA;$("#letter").hidden=false;$("#letter").scrollTop=0;$("#letterX").focus();
