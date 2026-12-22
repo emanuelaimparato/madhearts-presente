@@ -696,8 +696,8 @@ var LEVELS=[
    "AAAASSS",
    "AAAAKSS",
    "KKKKKKK",
-   "WWKEEKK",
-   "WWKEEKK",
+   "WWKEKKK",
+   "WWKEKKK",
    "WWKKKKK"
   ],
   "roomInfo": {
@@ -733,9 +733,9 @@ var LEVELS=[
     ]
    },
    "E": {
-    "n": "ascensori",
+    "n": "ascensore",
     "in": true,
-    "at": "davanti agli ascensori",
+    "at": "in ascensore",
     "s": "ascensore",
     "lab": [
      4,
@@ -758,8 +758,8 @@ var LEVELS=[
    "1,2": "banco",
    "0,6": "cestino",
    "1,5": "tavolino",
-   "3,1": "distributore",
-   "3,2": "distributore",
+   "6,5": "distributore",
+   "6,6": "distributore",
    "3,5": "colonna",
    "6,3": "colonna",
    "6,0": "lavandino"
@@ -832,112 +832,122 @@ var LEVELS=[
   "_lr": 4,
   "clues": [
    {
-    "t": "Angelo è accanto a un banco.",
+    "t": "Angelo è nella colonna subito a destra di quella di Martina.",
     "f": [
      {
-      "k": "adj",
-      "p": "angelo",
-      "o": "banco"
-     }
-    ]
-   },
-   {
-    "t": "Conny è in una stanza senza finestre.",
-    "f": [
-     {
-      "k": "windows",
-      "p": "conny",
-      "v": false
-     }
-    ]
-   },
-   {
-    "t": "Conny è più in alto di Angelo.",
-    "f": [
-     {
-      "k": "above",
-      "p": "conny",
+      "k": "dleft",
+      "p": "martina",
       "q": "angelo"
      }
     ]
    },
    {
-    "t": "Angelo è nella stessa stanza di Matteo.",
+    "t": "Serena e Martina sono in stanze diverse.",
     "f": [
      {
-      "k": "same",
-      "p": "angelo",
-      "q": "matteo"
-     }
-    ]
-   },
-   {
-    "t": "Martina è nella stessa colonna di un cestino.",
-    "f": [
-     {
-      "k": "col",
-      "p": "martina",
-      "o": "cestino"
-     }
-    ]
-   },
-   {
-    "t": "Serena è più a sinistra di Manu.",
-    "f": [
-     {
-      "k": "left",
+      "k": "diff",
       "p": "serena",
-      "q": "manu"
+      "q": "martina"
      }
     ]
    },
    {
-    "t": "Serena è nella colonna subito a destra di quella di Angelo.",
+    "t": "Angelo è più in alto di Carmine.",
     "f": [
      {
-      "k": "dleft",
+      "k": "above",
       "p": "angelo",
+      "q": "carmine"
+     }
+    ]
+   },
+   {
+    "t": "Carmine è nella riga subito sopra quella di Serena.",
+    "f": [
+     {
+      "k": "dabove",
+      "p": "carmine",
       "q": "serena"
      }
     ]
    },
    {
-    "t": "Serena è nella riga subito sopra quella di Manu.",
+    "t": "Matteo è più in alto di Martina.",
+    "f": [
+     {
+      "k": "above",
+      "p": "matteo",
+      "q": "martina"
+     }
+    ]
+   },
+   {
+    "t": "Carmine è nella stessa stanza di Matteo.",
+    "f": [
+     {
+      "k": "same",
+      "p": "carmine",
+      "q": "matteo"
+     }
+    ]
+   },
+   {
+    "t": "Serena è nella riga subito sopra quella di Matteo.",
     "f": [
      {
       "k": "dabove",
       "p": "serena",
+      "q": "matteo"
+     }
+    ]
+   },
+   {
+    "t": "Carmine e Manu sono in stanze diverse.",
+    "f": [
+     {
+      "k": "diff",
+      "p": "carmine",
       "q": "manu"
      }
     ]
    },
    {
-    "t": "Conny è nella colonna subito a sinistra di quella di Carmine.",
+    "t": "Manu è nella colonna subito a sinistra di quella di Carmine.",
     "f": [
      {
       "k": "dleft",
-      "p": "conny",
+      "p": "manu",
       "q": "carmine"
      }
     ]
    },
    {
-    "t": "Martina è nella stessa stanza di Carmine.",
+    "t": "Carmine è più in alto di Manu.",
     "f": [
      {
-      "k": "same",
-      "p": "martina",
-      "q": "carmine"
+      "k": "above",
+      "p": "carmine",
+      "q": "manu"
      }
     ]
    },
    {
-    "t": "Matteo è nella colonna subito a destra di quella di Serena.",
+    "t": "Serena è più a sinistra di Conny.",
     "f": [
      {
-      "k": "dleft",
+      "k": "left",
       "p": "serena",
-      "q": "matteo"
+      "q": "conny"
+     }
+    ]
+   },
+   {
+    "t": "Manu è nella colonna subito a destra di quella di Angelo.",
+    "f": [
+     {
+      "k": "dleft",
+      "p": "angelo",
+      "q": "manu"
      }
     ]
    }
@@ -963,10 +973,10 @@ var LEVELS=[
    {
     "c": "#7cc242",
     "w": 4,
-    "d": "M315 268V372"
+    "d": "M255 268V372"
    }
   ],
-  "decor": "<g transform=\"translate(80 440) scale(1 -1)\"><rect x=\"1\" y=\"1\" width=\"58\" height=\"50\" fill=\"#f3efe4\"/><rect x=\"20\" y=\"4\" width=\"20\" height=\"8\" rx=\"2\" fill=\"#fff\" stroke=\"#9aa1a6\" stroke-width=\"1.5\"/><ellipse cx=\"30\" cy=\"24\" rx=\"9\" ry=\"11\" fill=\"#fff\" stroke=\"#9aa1a6\" stroke-width=\"1.5\"/><ellipse cx=\"30\" cy=\"25\" rx=\"5\" ry=\"7\" fill=\"#d7eef6\"/><path d=\"M2 2V52\" stroke=\"#2f9e5a\" stroke-width=\"4\"/><path d=\"M2 52H8M48 52H59\" stroke=\"#2f9e5a\" stroke-width=\"4\"/><path d=\"M8 52L42 64\" stroke=\"#2f9e5a\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"36\" cy=\"59\" r=\"1.8\" fill=\"#e8eef0\"/></g><rect x=\"206\" y=\"368\" width=\"108\" height=\"8\" rx=\"1.5\" fill=\"#d7eef6\" stroke=\"#8fa3ad\"/><path d=\"M214 375l5-6M222 375l5-6M280 375l5-6\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M206 268V362\" stroke=\"#c3c8cd\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
+  "decor": "<g transform=\"translate(80 260)\"><rect x=\"1\" y=\"1\" width=\"58\" height=\"50\" fill=\"#f3efe4\"/><rect x=\"20\" y=\"4\" width=\"20\" height=\"8\" rx=\"2\" fill=\"#fff\" stroke=\"#9aa1a6\" stroke-width=\"1.5\"/><ellipse cx=\"30\" cy=\"24\" rx=\"9\" ry=\"11\" fill=\"#fff\" stroke=\"#9aa1a6\" stroke-width=\"1.5\"/><ellipse cx=\"30\" cy=\"25\" rx=\"5\" ry=\"7\" fill=\"#d7eef6\"/><path d=\"M2 2V52\" stroke=\"#2f9e5a\" stroke-width=\"4\"/><path d=\"M2 52H8M48 52H59\" stroke=\"#2f9e5a\" stroke-width=\"4\"/><path d=\"M8 52L42 64\" stroke=\"#2f9e5a\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"36\" cy=\"59\" r=\"1.8\" fill=\"#e8eef0\"/></g><rect x=\"206\" y=\"368\" width=\"48\" height=\"8\" rx=\"1.5\" fill=\"#d7eef6\" stroke=\"#8fa3ad\"/><path d=\"M214 375l5-6M224 375l5-6\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M206 268V362\" stroke=\"#c3c8cd\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
   "letter": "1,1",
   "letterHint": "Su un banco dell'aula c'è un foglietto piegato.",
   "keyArt": "caffe",
@@ -974,7 +984,7 @@ var LEVELS=[
   "keyText": "Sul tavolino della sala verde c'è un caffè del distributore, ancora caldo.",
   "question": "Di chi è il caffè?",
   "answer": "Nella sala verde c'è solo {x}: il caffè è suo.",
-  "intro": "Il primo piano: l'aula con le finestre a nastro, il corridoio con i distributori, gli ascensori, i bagni e la sala verde. Sette persone.",
+  "intro": "Il primo piano: l'aula con le finestre a nastro, il corridoio con i distributori, l'ascensore, i bagni e la sala verde. Sette persone.",
   "rulesExtra": [
    "Qui è tutto al chiuso. Solo l'aula ha le finestre."
   ]

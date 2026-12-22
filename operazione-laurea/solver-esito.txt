@@ -27,39 +27,40 @@
    6. 2 soluzioni  - Matteo è più in alto di Gigione.
    7. 3 soluzioni  - Gigione è nella colonna subito a destra di quella di Camilla.
 
-=== Livello 2 · Il primo piano: 7x7, 7 persone, 11 indizi
-  OK   solver indipendente (54888 tentativi): 1 soluzioni (deve essere 1)
+=== Livello 2 · Il primo piano: 7x7, 7 persone, 12 indizi
+  OK   solver indipendente (341049 tentativi): 1 soluzioni (deve essere 1)
   OK   il backtracking della pagina trova la stessa soluzione
-   1  .  .  .  . Co  . ## 
-   2 Ag ## ##  .  . ##  . 
-   3  .  . Mt  .  .  .  . 
-   4  . ## ##  .  . ## Ma 
-   5  . Se  .  .  .  .  . 
+   1  .  . Ag  .  .  . ## 
+   2  . ## ##  .  . ## Co 
+   3  .  .  .  . Ca  .  . 
+   4 Se  .  .  .  . ##  . 
+   5  .  .  .  .  . Mt  . 
    6  .  .  . Mn  .  .  . 
-   7 ##  .  . ##  . Ca  . 
+   7 ## Ma  . ##  . ## ## 
      A  B  C  D  E  F  G
   OK   nella stanza dell'oggetto (sala verde) c'è una sola persona: Conny
-  OK   si risolve solo con deduzioni (7 passi, 3 per esclusione su riga o colonna)
+  OK   si risolve solo con deduzioni (7 passi, 4 per esclusione su riga o colonna)
   Suggerimenti, nell'ordine:
-   1. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna A: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna A tocca ad Angelo, e lì c'è una sola cella libera: A2.
-   2. Con gli indizi 2 e 3, Conny può stare solo in E1 e F1. F1 invece non regge con gli altri indizi. Resta E1.
-   3. Con l'indizio 4, Matteo può stare solo in una parte della piantina. Togli le righe e le colonne già occupate. Per l'indizio 7, Serena può stare solo nella colonna B (B3, B5, B6 e B7). Quindi, per l'indizio 11, Matteo può stare solo in C3. Resta C3.
-   4. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 4: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 4 tocca a Martina, e lì c'è una sola cella libera: G4.
-   5. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna D: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna D tocca a Manu, e lì c'è una sola cella libera: D6.
-   6. Con gli indizi 6, 7 e 8, Serena può stare solo in B5. Resta B5.
-   7. Restano libere solo la riga 7 e la colonna F, e manca solo Carmine. Quindi Carmine va in F7 (rispetta anche gli indizi 9 e 10).
+   1. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 1: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 1 tocca ad Angelo, e lì c'è una sola cella libera: C1.
+   2. Ogni riga e ogni colonna deve avere una persona. Guarda la riga 7: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la riga 7 tocca a Martina, e lì c'è una sola cella libera: B7.
+   3. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna A: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna A tocca a Serena, e lì c'è una sola cella libera: A4.
+   4. Con gli indizi 3 e 4, Carmine può stare solo in A3, B3, C3, D3, E3, F3 e G3. A3, B3 e C3 sono sulla riga o sulla colonna di Serena, di Martina e di Angelo. Per gli indizi 5 e 7, Matteo può stare solo nella riga 5 (D5, E5, F5 e G5). Quindi, per l'indizio 6, Carmine può stare solo in E3. Resta E3.
+   5. Ogni riga e ogni colonna deve avere una persona. Guarda la colonna F: gli altri non possono starci, chi per i suoi indizi, chi perché la sua riga o colonna è già presa. Quindi la colonna F tocca a Matteo, e lì c'è una sola cella libera: F5.
+   6. Con gli indizi 8, 9 e 10, Manu può stare solo in D5 e D6. D5 è sulla riga o sulla colonna di Matteo. Resta D6.
+   7. Restano libere solo la riga 2 e la colonna G, e manca solo Conny. Quindi Conny va in G2 (rispetta anche l'indizio 11).
   Senza ciascun indizio:
-   1. 11 soluzioni  - Angelo è accanto a un banco.
-   2. 4 soluzioni  - Conny è in una stanza senza finestre.
-   3. 11 soluzioni  - Conny è più in alto di Angelo.
-   4. 7 soluzioni  - Angelo è nella stessa stanza di Matteo.
-   5. 13 soluzioni  - Martina è nella stessa colonna di un cestino.
-   6. 3 soluzioni  - Serena è più a sinistra di Manu.
-   7. 8 soluzioni  - Serena è nella colonna subito a destra di quella di Angelo.
-   8. 10 soluzioni  - Serena è nella riga subito sopra quella di Manu.
-   9. 13 soluzioni  - Conny è nella colonna subito a sinistra di quella di Carmine.
-   10. ancora unica  - Martina è nella stessa stanza di Carmine.
-   11. 5 soluzioni  - Matteo è nella colonna subito a destra di quella di Serena.
+   1. ancora unica  - Angelo è nella colonna subito a destra di quella di Martina.
+   2. ancora unica  - Serena e Martina sono in stanze diverse.
+   3. 39 soluzioni  - Angelo è più in alto di Carmine.
+   4. 2 soluzioni  - Carmine è nella riga subito sopra quella di Serena.
+   5. ancora unica  - Matteo è più in alto di Martina.
+   6. 16 soluzioni  - Carmine è nella stessa stanza di Matteo.
+   7. 2 soluzioni  - Serena è nella riga subito sopra quella di Matteo.
+   8. ancora unica  - Carmine e Manu sono in stanze diverse.
+   9. ancora unica  - Manu è nella colonna subito a sinistra di quella di Carmine.
+   10. 3 soluzioni  - Carmine è più in alto di Manu.
+   11. 2 soluzioni  - Serena è più a sinistra di Conny.
+   12. ancora unica  - Manu è nella colonna subito a destra di quella di Angelo.
 
 === Livello 3 · L'ultimo piano: 8x8, 8 persone, 14 indizi
   OK   solver indipendente (952623 tentativi): 1 soluzioni (deve essere 1)

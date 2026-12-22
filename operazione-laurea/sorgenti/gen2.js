@@ -1,6 +1,6 @@
 var Core=require("./core.js"),D=require("./levels.js");
 var li=+process.argv[2],seeds=+(process.argv[3]||30),L=D.LEVELS[li];
-var KEYOBJ={scatola:1,tavolino:1};
+var KEYOBJ={scatola:1,alloro:1,tavolino:1};
 var P={N:L.N,rooms:L.rooms,roomInfo:L.roomInfo,objects:L.objects,features:L.features,people:L.people};
 var seed=0;function rnd(){seed=(seed*16807+11)%2147483647;return seed/2147483647}
 var ids=L.cast;
