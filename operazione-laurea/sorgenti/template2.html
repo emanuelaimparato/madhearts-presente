@@ -376,9 +376,10 @@ var FEAT={
  panca:'<rect x="6" y="18" width="48" height="24" rx="2" fill="#c9c4b8" stroke="#8f897b" stroke-width="2"/><path d="M6 30h48" stroke="#b4ae9f" stroke-width="1"/>',
  sdraio:'<g transform="rotate(-12 30 30)"><rect x="20" y="8" width="20" height="44" rx="4" fill="#fff" stroke="#c98a2a" stroke-width="1.5"/><path d="M20 16h20M20 26h20M20 36h20M20 46h20" stroke="#f4a93d" stroke-width="4"/></g>'
 };
-function letterSVG(read){
-  // piccolo foglio piegato appoggiato sul bordo del tavolino, senza alcun segnale
-  var h='<g transform="rotate(-16 34 42)"><rect x="28.5" y="38.5" width="12" height="8" rx="1" fill="#000" opacity=".22"/><rect x="28" y="38" width="12" height="8" rx="1" fill="#fffdf6" stroke="#b9ad8f" stroke-width=".9"/>';
+function letterSVG(read,obj){
+  // piccolo foglio piegato appoggiato su un tavolo, senza alcun segnale
+  var mv=obj==="banco"?"translate(-20 -5) ":"";   // sul banco sta in basso a sinistra, sul tavolino sul bordo
+  var h='<g transform="'+mv+'rotate(-16 34 42)"><rect x="28.5" y="38.5" width="12" height="8" rx="1" fill="#000" opacity=".22"/><rect x="28" y="38" width="12" height="8" rx="1" fill="#fffdf6" stroke="#b9ad8f" stroke-width=".9"/>';
   return h+(read?'<path d="M30.5 41h7M30.5 43.5h5" stroke="#cfc4a4" stroke-width=".8"/>':'<path d="M28 40.7h12M28 43.4h12" stroke="#d9cfb2" stroke-width=".7"/>')+'</g>';
 }
 function tint(R){return {R:"rosso",G:"giallo",S:"verde"}}
@@ -390,7 +391,7 @@ function boardSVG(L,opt){
   var gr="";for(var i=0;i<=n;i++)gr+='M'+X(i)+' '+M+'V'+(M+n*Z)+'M'+M+' '+Y(i)+'H'+(M+n*Z);
   h+='<path d="'+gr+'" stroke="#16233a" stroke-opacity=".16" stroke-width="1"/>';
   for(r=0;r<n;r++)for(c=0;c<n;c++){var f=Core.featAt(L,r,c);if(f)h+='<g '+g(X(c),Y(r))+'>'+FEAT[f]+'</g>'}
-  for(r=0;r<n;r++)for(c=0;c<n;c++){var o=Core.objAt(L,r,c);if(o)h+='<g '+g(X(c),Y(r))+'>'+OBJ[o]+(L.keyArt&&L.keyCell===r+","+c?KEYART[L.keyArt]:"")+(!opt.deco&&L.letter===r+","+c?letterSVG(opt.read):"")+'</g>'}
+  for(r=0;r<n;r++)for(c=0;c<n;c++){var o=Core.objAt(L,r,c);if(o)h+='<g '+g(X(c),Y(r))+'>'+OBJ[o]+(L.keyArt&&L.keyCell===r+","+c?KEYART[L.keyArt]:"")+(!opt.deco&&L.letter===r+","+c?letterSVG(opt.read,o):"")+'</g>'}
   // muri
   var w="";
   for(r=0;r<n;r++)for(c=0;c<n;c++){var R=Core.roomAt(L,r,c);
@@ -487,7 +488,7 @@ function renderMarks(){
     else if(v){var p=PEOPLE[v];
       h+='<g class="tok"'+(lastSet===r+","+c?'':' style="animation:none"')+'><circle cx="'+(cx+1.5)+'" cy="'+(cy+2.5)+'" r="25" fill="#000" opacity=".25"/>'+avatar(p,cx,cy,26,bad[v]?"#d9452f":null)+'</g>';
       cell&&cell.setAttribute("aria-label",Core.nm([r,c])+", "+p.n)}
-    else if(cell&&P.letter===r+","+c)cell.setAttribute("aria-label",Core.nm([r,c])+", tavolino con un foglietto piegato");
+    else if(cell&&P.letter===r+","+c)cell.setAttribute("aria-label",Core.nm([r,c])+", banco con un foglietto piegato");
     else if(cell){var ob=Core.objAt(P,r,c);cell.setAttribute("aria-label",Core.nm([r,c])+(ob?", "+P.objNames[ob].replace(/^(un|una|uno|il|la|l')\s?/,""):", vuota"))}
   }
   $("#marks").innerHTML=h;lastSet=null;

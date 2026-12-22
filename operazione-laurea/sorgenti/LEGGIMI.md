@@ -21,6 +21,6 @@ Il contenuto della cartella va copiato nel repository `emanuelaimparato.github.i
 
 ## Lettera per Martina
 
-Il foglietto è sul tavolino della sala verde, nel livello 2. Il testo si scrive nella variabile `LETTERA`
+Il foglietto è su un banco dell'aula, nel livello 2. Il testo si scrive nella variabile `LETTERA`
 in `template2.html` (cerca "lettera per Martina"); poi `node build2.js ../index.html`.
 Se si arriva al finale senza averlo aperto, compare un avviso.

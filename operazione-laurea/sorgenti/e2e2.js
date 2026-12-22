@@ -46,7 +46,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       await pg.click('#wBack');await pg.waitForTimeout(500);
       console.log('tornato a (atteso livello 2):',await pg.textContent('#lvNum'),'| finBtn:',await pg.isVisible('#finBtn'),'| strumenti nascosti:',!(await pg.isVisible('.tools')));
       await pg.screenshot({path:SH+'n36-ritorno.png'});
-      await pg.click('.cell[data-r="1"][data-c="5"]');await pg.waitForTimeout(700);
+      await pg.click('.cell[data-r="1"][data-c="1"]');await pg.waitForTimeout(700);
       console.log('lettera aperta:',await pg.isVisible('#letter'),'| testo:',JSON.stringify(await pg.textContent('#letterBody')));
       await pg.screenshot({path:SH+'n37-lettera.png'});
       const ov2=await pg.evaluate(()=>{const l=document.querySelector('#letter');return [l.scrollWidth,l.clientWidth]});console.log('  lettera overflow',ov2.join('/'));
